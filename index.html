@@ -8440,6 +8440,67 @@ html[data-storage-error] #storageWarning { display:block; }
   gap:8px;
 }
 </style>
+<style id="mobile-theory-layout">
+/* MOBILE THEORY — one reading scrollport and a compact chapter selector.
+   Desktop sidebar, main navigation and quiz workspaces are unchanged. */
+#notes .study .toc .notes-chapter-toggle { display:none !important; }
+@media screen and (max-width:780px) {
+  body:has(#notes.active) .shell {
+    overflow-y:auto !important; overflow-x:hidden !important;
+    overscroll-behavior-y:contain; scrollbar-gutter:auto;
+    scroll-padding-top:60px;
+  }
+  body:has(#notes.active) .shell>.mast,
+  body:has(#notes.active) .shell>#nav { position:static !important; flex:none !important; }
+  #notes.view.active {
+    display:block !important; flex:none !important;
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    width:100% !important; overflow:visible !important;
+    padding:0 !important; scrollbar-gutter:auto !important;
+  }
+  #notes.active .study {
+    display:block !important; height:auto !important; min-height:0 !important;
+    max-height:none !important; overflow:visible !important;
+  }
+  #notes .study .toc {
+    position:sticky !important; top:0 !important; z-index:12;
+    display:flex !important; flex-direction:column; gap:5px;
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    padding:5px !important; margin:0 0 9px !important;
+    overflow:visible !important; background:var(--paper); border-radius:9px;
+  }
+  #notes .study .toc .eyebrow, #notes .study .toc h3 {display:none !important;}
+  #notes .study .toc .notes-chapter-toggle {
+    display:flex !important; align-items:center; justify-content:space-between !important;
+    width:100%; min-height:44px !important; padding:7px 9px !important;
+    margin:0 !important; gap:8px !important; border-radius:7px !important;
+    background:var(--paper); color:var(--text); border:0; font-size:13px;
+    text-align:left; box-shadow:none;
+  }
+  .notes-chapter-toggle .notes-chapter-current {display:flex; align-items:center; gap:8px; min-width:0;}
+  .notes-chapter-toggle .notes-chapter-name {min-width:0; overflow-wrap:anywhere; line-height:1.3;}
+  .notes-chapter-toggle .notes-chevron {width:16px; height:16px; flex:0 0 16px; color:var(--accent);}
+  .notes-chapter-toggle[aria-expanded="true"] .notes-chevron {transform:rotate(180deg);}
+  #notes .study .toc button[data-ch] {display:none !important;}
+  #notes .study .toc.notes-menu-open button[data-ch] {
+    display:flex !important; width:100%; min-height:42px !important;
+    height:auto !important; margin:0 !important; padding:8px 10px !important;
+    border-radius:7px !important; font-size:13px !important;
+  }
+  #notes .study .toc .chapter-icon {flex:0 0 22px; width:22px !important;}
+  #notes .study .toc .chapter-icon .chapter-state-icon {width:22px !important;height:22px !important;}
+  #notes .notes-pane {
+    height:auto !important; max-height:none !important; min-height:0 !important;
+    overflow:visible !important; padding:0 !important; scrollbar-gutter:auto !important;
+    overscroll-behavior:auto;
+  }
+  #notes .outline-topic {scroll-margin-top:12px !important;}
+  #notes .notes-pane>.card:first-child {padding:12px;}
+  #notes .outline-actions {gap:6px;}
+  #notes .outline-actions button {min-height:40px; padding:7px 10px;}
+  #notes .outline-card {min-width:0;}
+}
+</style>
 </head><body><div class="shell"><header class="mast"><div class="brand-lockup"><div class="brand-logo"><img id="schoolLogo" src="./logo.png" alt="Logo UET" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>UET</span></div><div class="brand-copy"><div class="eyebrow">University of Engineering and Technology</div><h1>INT2213 - Computer Networking</h1><p class="small">Giáo trình Computer Networking A Top-Down Approach, 9th Edition</p></div></div><button id="theme" title="Đổi giao diện sáng/tối" aria-label="Bật giao diện tối">☾</button></header><nav id="nav">
   <!-- Navigation icons: outline when inactive, solid when active. -->
 <button data-tab="home" class="active" aria-label="Tổng quan" title="Tổng quan">
@@ -27340,13 +27401,13 @@ $('theme').onclick = () => { store.theme = store.theme === 'dark' ? 'light' : 'd
 theme();
 // === NAVIGATION: điều hướng và các view ===
 let tab = 'home', noteCh = 1;
-function resetViewScroll() { const v = document.querySelector('.view.active'); if (v) {
+function resetViewScroll() { const shell = document.querySelector('.shell'); if (shell) shell.scrollTop = 0; const v = document.querySelector('.view.active'); if (v) {
     v.scrollTop = 0;
     const pane = v.querySelector('.notes-pane');
     if (pane)
         pane.scrollTop = 0;
 } }
-function go(t) { if (t !== tab && tab === 'practice') {
+function go(t) { if (t !== tab) closeNotesMenu(); if (t !== tab && tab === 'practice') {
     cancelNumeric();
     stopAutoNext();
     if (practice)
@@ -27387,7 +27448,27 @@ function focusLesson(id) { let el = $(id); if (el) {
 function openChapterFormulas(ch) { formulaCh = String(ch); formulaQuery = ''; let f = $('formulaSearch'); if (f)
     f.value = ''; go('formula'); renderFormulas(); }
 function outlineTopic(x, i) { return `<details id="${x.id}" class="note outline-topic" ${i === 0 ? 'open' : ''}><summary><span class="priority priority-${x.priority.toLowerCase()}">${E(x.priority)}</span><span class="topic-title">${i + 1}. ${E(x.title)}</span><span class="small topic-ref">§ ${E(x.ref)}</span></summary><div class="body lesson-body"><p class="objective"><b>Mục tiêu:</b> ${E(x.goal)}</p><h4>Kiến thức cần nắm</h4><ul class="study-points">${x.points.map(p => `<li>${richMath(p)}</li>`).join('')}</ul><div class="method-block"><h4>Cách nhận diện và xử lý dạng đề</h4><p>${richMath(x.method)}</p></div><div class="trap-line"><b>Lưu ý dễ nhầm:</b> ${richMath(x.trap)}</div><details class="recall"><summary>Tự kiểm tra · ${E(x.recall)}</summary><p>${richMath(x.answer)}</p></details></div></details>`; }
-function notesRender() { const kw = normalizeText($('noteSearch').value.trim()); $('toc').innerHTML = '<div class="eyebrow">6 CHƯƠNG</div><h3>Mục lục</h3>' + CH.slice(1).map((c, i) => `<button class="${!kw && noteCh === i + 1 ? 'active' : ''}" data-ch="${i + 1}" title="${i + 1}. ${E(c)}" aria-label="Chương ${i + 1}. ${E(c)}" aria-pressed="${!kw && noteCh === i + 1}" onclick="noteCh=${i + 1};$('noteSearch').value='';notesRender();document.querySelector('.notes-pane').scrollTop=0;resetViewScroll()"><span class="chapter-icon">${CHIC[i + 1]}</span><span class="chapter-nav-label">${i + 1}. ${E(c)}</span></button>`).join(''); let cs = OUTLINE.filter(c => kw || c.n === noteCh).map(c => { let all = normalizeText(c.name + ' ' + c.title).includes(kw); return { ...c, sections: c.sections.filter(x => !kw || all || normalizeText([x.title, x.goal, ...x.points, x.method, x.trap, x.recall, x.answer].join(' ')).includes(kw)), examples: c.examples.filter(x => !kw || all || normalizeText(x.title + ' ' + x.q + ' ' + x.a).includes(kw)) }; }).filter(c => c.sections.length || c.examples.length); $('noteBody').innerHTML = cs.length ? cs.map(c => `<article class="card outline-card"><div class="eyebrow">CHAPTER ${c.n} · ${c.sections.length} mục kiến thức · ${c.examples.length} bài mẫu</div><h2 class="chapter-title">${E(c.title)}</h2><p class="chapter-goal">${E(c.goal)}</p><p class="small source-ref">Kurose–Ross 9e: tr. ${E(c.book)} · Slide VER9 PDF tr. ${E(c.slide)} · Đề thử: câu ${E(c.original)}</p><div class="row outline-actions"><button class="primary" onclick="openPractice('${c.n}','all','all','all')">Luyện cả chương</button><button onclick="openChapterFormulas(${c.n})">Công thức chương</button><button onclick="openPractice('${c.n}','all','num',10)">10 bài tính</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=true)">Mở các mục</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=false)">Thu gọn</button></div>${mindMap(c)}<div class="outline-index"><h4>Nội dung cần học</h4><div class="outline-index-grid">${c.sections.map((x, i) => `<button onclick="focusLesson('${x.id}')"><span>${i + 1}.</span><span>${E(x.title)}</span></button>`).join('')}</div></div>${c.sections.map((x, i) => outlineTopic(x, kw ? 0 : i)).join('')}<section class="example-section"><div class="row between"><h3>Bài mẫu theo chương (${c.examples.length})</h3><span class="small">Tự giải trước khi mở đáp án</span></div>${c.examples.map(x => `<details class="note example-note" ${kw ? 'open' : ''}><summary>${E(x.title)}</summary><div class="body lesson-body"><p class="small">${E(x.source)}</p>${x.q}<details class="recall example-answer"><summary>Xem lời giải từng bước</summary><div>${x.a}</div></details></div></details>`).join('')}</section></article>`).join('') : '<div class="card">Không thấy nội dung phù hợp. Thử từ khóa ngắn hơn, ví dụ: ACK, DNS, CRC.</div>'; }
+// MOBILE THEORY: collapse chapter choices without changing the desktop sidebar.
+function toggleNotesMenu(button, force) {
+    const open = force === undefined ? button.getAttribute('aria-expanded') !== 'true' : force;
+    button.setAttribute('aria-expanded', String(open));
+    $('toc').classList.toggle('notes-menu-open', open);
+}
+function closeNotesMenu() {
+    const button = $('toc').querySelector('.notes-chapter-toggle');
+    if (button) toggleNotesMenu(button, false);
+}
+function selectNoteChapter(ch) {
+    const shell = document.querySelector('.shell');
+    const mobile = matchMedia('(max-width:780px)').matches;
+    const scrolled = mobile && shell.scrollTop > 0;
+    noteCh = ch; $('noteSearch').value = ''; notesRender();
+    resetViewScroll();
+    if (scrolled) shell.scrollTop = Math.max(0, $('notes').getBoundingClientRect().top - shell.getBoundingClientRect().top + shell.scrollTop);
+}
+document.addEventListener('click', e => { if (!$('toc').contains(e.target)) closeNotesMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotesMenu(); });
+function notesRender() { const kw = normalizeText($('noteSearch').value.trim()); $('toc').classList.remove('notes-menu-open'); $('toc').innerHTML = `<button type="button" class="notes-chapter-toggle" aria-expanded="false" onclick="toggleNotesMenu(this)"><span class="notes-chapter-current"><span class="chapter-icon">${CHIC[noteCh]}</span><span class="notes-chapter-name">${kw ? 'Kết quả tìm kiếm · Chọn chương' : E(noteCh + '. ' + CH[noteCh])}</span></span><svg class="notes-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="eyebrow">6 CHƯƠNG</div><h3>Mục lục</h3>` + CH.slice(1).map((c, i) => `<button class="${!kw && noteCh === i + 1 ? 'active' : ''}" data-ch="${i + 1}" title="${i + 1}. ${E(c)}" aria-label="Chương ${i + 1}. ${E(c)}" aria-pressed="${!kw && noteCh === i + 1}" onclick="selectNoteChapter(${i + 1})"><span class="chapter-icon">${CHIC[i + 1]}</span><span class="chapter-nav-label">${i + 1}. ${E(c)}</span></button>`).join(''); let cs = OUTLINE.filter(c => kw || c.n === noteCh).map(c => { let all = normalizeText(c.name + ' ' + c.title).includes(kw); return { ...c, sections: c.sections.filter(x => !kw || all || normalizeText([x.title, x.goal, ...x.points, x.method, x.trap, x.recall, x.answer].join(' ')).includes(kw)), examples: c.examples.filter(x => !kw || all || normalizeText(x.title + ' ' + x.q + ' ' + x.a).includes(kw)) }; }).filter(c => c.sections.length || c.examples.length); $('noteBody').innerHTML = cs.length ? cs.map(c => `<article class="card outline-card"><div class="eyebrow">CHAPTER ${c.n} · ${c.sections.length} mục kiến thức · ${c.examples.length} bài mẫu</div><h2 class="chapter-title">${E(c.title)}</h2><p class="chapter-goal">${E(c.goal)}</p><p class="small source-ref">Kurose–Ross 9e: tr. ${E(c.book)} · Slide VER9 PDF tr. ${E(c.slide)} · Đề thử: câu ${E(c.original)}</p><div class="row outline-actions"><button class="primary" onclick="openPractice('${c.n}','all','all','all')">Luyện cả chương</button><button onclick="openChapterFormulas(${c.n})">Công thức chương</button><button onclick="openPractice('${c.n}','all','num',10)">10 bài tính</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=true)">Mở các mục</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=false)">Thu gọn</button></div>${mindMap(c)}<div class="outline-index"><h4>Nội dung cần học</h4><div class="outline-index-grid">${c.sections.map((x, i) => `<button onclick="focusLesson('${x.id}')"><span>${i + 1}.</span><span>${E(x.title)}</span></button>`).join('')}</div></div>${c.sections.map((x, i) => outlineTopic(x, kw ? 0 : i)).join('')}<section class="example-section"><div class="row between"><h3>Bài mẫu theo chương (${c.examples.length})</h3><span class="small">Tự giải trước khi mở đáp án</span></div>${c.examples.map(x => `<details class="note example-note" ${kw ? 'open' : ''}><summary>${E(x.title)}</summary><div class="body lesson-body"><p class="small">${E(x.source)}</p>${x.q}<details class="recall example-answer"><summary>Xem lời giải từng bước</summary><div>${x.a}</div></details></div></details>`).join('')}</section></article>`).join('') : '<div class="card">Không thấy nội dung phù hợp. Thử từ khóa ngắn hơn, ví dụ: ACK, DNS, CRC.</div>'; }
 $('noteSearch').oninput = notesRender;
 const optionsCh = '<option value="all">Tất cả chương</option>' + CH.slice(1).map((c, i) => `<option value="${i + 1}">Ch ${i + 1} · ${E(c)}</option>`).join('');
 $('pch').innerHTML = optionsCh;
