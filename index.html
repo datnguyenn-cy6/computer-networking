@@ -8487,6 +8487,7 @@ html[data-storage-error] #storageWarning { display:block; }
   :root {
     --mobile-gutter:10px;
     --mobile-tab-height:44px;
+    --mobile-credit-height:16px;
     --mobile-brand-size:clamp(48px,14vw,66px);
   }
   /* Paint the underlying bottom area too, using the existing theme palette.
@@ -8582,16 +8583,18 @@ html[data-storage-error] #storageWarning { display:block; }
     content:""; position:absolute; top:auto; bottom:0; left:10%; right:10%; height:3px;
     border-radius:3px 3px 0 0; background:var(--accent); pointer-events:none;
   }
-  /* No author text on mobile; keep this empty strip for the bottom safe area. */
+  /* Single mobile credit below navigation; safe-area padding belongs here only. */
   .shell .site-credit { display:none !important; }
   .shell>.mobile-site-credit {
     display:block !important; order:11; flex:0 0 auto;
     width:calc(100% + 2 * var(--mobile-gutter));
     margin:0 calc(-1 * var(--mobile-gutter));
-    padding:0 0 env(safe-area-inset-bottom,0px);
-    background:var(--paper);
+    padding:2px 8px env(safe-area-inset-bottom,0px);
+    background:var(--paper); color:var(--sub); text-align:center;
+    font-size:10px; line-height:var(--mobile-credit-height);
     border:0; border-radius:0; box-shadow:none;
   }
+  .mobile-site-credit strong { font-weight:600; }
   /* 04. One row of six pastel chapter tiles; fixed in the reading layout,
      not overlaid on the scrollable content. */
   #notes.view.active { overflow:hidden !important; padding-bottom:0 !important; }
@@ -8656,7 +8659,7 @@ html[data-storage-error] #storageWarning { display:block; }
   #chapterPicker .pick-foot>span { min-width:0; overflow-wrap:normal; }
   #chapterPicker .pick-foot:last-child>span:last-child { align-self:end; }
   
-  html[data-storage-error] #storageWarning { bottom:calc(var(--mobile-tab-height) + env(safe-area-inset-bottom,0px) + 6px); }
+  html[data-storage-error] #storageWarning { bottom:calc(var(--mobile-tab-height) + var(--mobile-credit-height) + env(safe-area-inset-bottom,0px) + 6px); }
   /* Practice and exam continue to use their own focus workspace. */
   body:has(.view.active .quiz-layout) .shell>#nav,
   body:has(.view.active .quiz-layout) .shell>.mast,
@@ -27460,11 +27463,10 @@ function dismissAppDialog() {const d=document.getElementById('appDialog');if(d.o
     footer.innerHTML = 'Phát triển bởi <strong>Nguyễn Tiến Đạt</strong>';
     host?.append(footer);
   }
-  // Empty safe-area strip: no author credit on mobile.
-  const mobileSafeArea = document.createElement('div');
-  mobileSafeArea.className = 'mobile-site-credit';
-  mobileSafeArea.setAttribute('aria-hidden', 'true');
-  document.querySelector('.shell').append(mobileSafeArea);
+  const mobileCredit = document.createElement('footer');
+  mobileCredit.className = 'mobile-site-credit';
+  mobileCredit.innerHTML = 'Phát triển bởi <strong>Nguyễn Tiến Đạt</strong>';
+  document.querySelector('.shell').append(mobileCredit);
   function measureScrollbar() {
     const probe = document.createElement('div'); probe.className = 'app-scroll-probe';
     document.body.append(probe);
