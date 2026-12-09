@@ -8479,87 +8479,155 @@ html[data-storage-error] #storageWarning { display:block; }
 </style>
 
 <style id="mobile-bottom-tabbar">
-/* ===============================================================
-   MOBILE TAB BAR — 01. bottom navigation 02. header breathing space
-   Edit only this block if you want to tweak the mobile tab layout.
-   =============================================================== */
-@media (max-width:780px) {
-  :root { --mobile-tabbar-height: 64px; }
-
-  /* Give the header a little more air from the very top edge. */
-  .mast { margin-top: 10px !important; }
-  .brand-lockup { align-items: center; }
-
-  /* Move the main tab system to a single fixed row at the bottom. */
-  .shell > #nav,
-  body:has(#notes.active) #nav {
-    position: fixed !important;
-    left: 10px;
-    right: 10px;
-    bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
-    margin: 0 !important;
-    padding: 8px 6px !important;
-    display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-    gap: 4px !important;
-    background: var(--paper) !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 10px 28px rgba(20, 38, 65, 0.12) !important;
-    z-index: 1200 !important;
+/* MOBILE LAYOUT — 01. viewport & scroll  02. brand  03. bottom bar
+   04. theory chapter selector  05. dropdown & focus mode.
+   Desktop styles and study data are intentionally unchanged. */
+.mobile-chapter-current { display:none; }
+@media screen and (max-width:780px) {
+  :root {
+    --mobile-gutter:10px;
+    --mobile-tab-height:50px;
+    --mobile-brand-size:clamp(48px,14vw,66px);
   }
-
-  /* Reserve room so the fixed tab bar never covers the content. */
-  .shell { padding-bottom: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom) + 18px) !important; }
-
+  /* 01. The navigation and the reading viewport are separate flex items.
+     No floating overlay and no duplicated safe-area padding. */
+  body .shell, body:has(#notes.active) .shell,
+  body:has(#practice.active .practice-workspace) .shell {
+    height:100vh; height:100dvh;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) var(--mobile-gutter) 0 !important;
+    background:var(--bg); min-height:0; overflow:hidden;
+  }
+  body .shell>.view.active:not(:has(.quiz-layout)):not(#notes), #notes.view.active {
+    flex:1 1 0%; min-height:0; width:calc(100% + 2 * var(--mobile-gutter)) !important;
+    margin:0 calc(-1 * var(--mobile-gutter)) !important;
+    padding:2px var(--mobile-gutter) 10px !important;
+    scrollbar-gutter:auto !important;
+    scrollbar-width:none !important;
+    -ms-overflow-style:none;
+    overflow-x:hidden !important; overflow-y:auto !important;
+    overscroll-behavior:contain;
+  }
+  .shell>.view.active::-webkit-scrollbar, #notes .notes-pane::-webkit-scrollbar,
+  .quiz-layout .question-scroll::-webkit-scrollbar, .quiz-layout .palette::-webkit-scrollbar,
+  .v21-menu::-webkit-scrollbar { display:none; width:0; height:0; }
+  #notes .notes-pane,.quiz-layout .question-scroll,.quiz-layout .palette,.v21-menu {
+    scrollbar-width:none !important; scrollbar-gutter:auto !important;
+  }
+  /* 02. Logo aligned with the four possible text lines. */
+  body .shell>.mast {
+    margin:0 0 9px !important; gap:6px !important;
+    align-items:center !important;
+  }
+  .brand-lockup { gap:8px !important; flex:1 1 auto; min-width:0; align-items:center !important; }
+  .brand-logo {
+    width:var(--mobile-brand-size) !important; height:var(--mobile-brand-size) !important;
+    flex:0 0 var(--mobile-brand-size) !important;
+  }
+  .brand-copy {
+    flex:1; min-width:0; min-height:var(--mobile-brand-size) !important;
+    display:flex; flex-direction:column; justify-content:space-between !important;
+    gap:1px;
+  }
+  .mast .brand-copy .eyebrow {
+    display:block !important; font-size:clamp(7.5px,2.45vw,12px) !important;
+    line-height:1.18 !important; letter-spacing:.12px !important;
+    white-space:nowrap !important; margin:0 !important;
+  }
+  .mast .brand-copy h1 {
+    font-size:clamp(11.5px,4.05vw,22px) !important;
+    line-height:1.17 !important; letter-spacing:-.28px !important;
+    white-space:nowrap !important; margin:0 !important;
+  }
+  .mast .brand-copy .small {
+    display:block !important; font-size:clamp(9px,2.65vw,13px) !important;
+    line-height:1.28 !important; margin:0 !important; text-wrap:pretty;
+  }
+  .mast #theme {
+    width:32px !important; height:32px !important; min-width:32px !important;
+    min-height:32px !important; flex:0 0 32px; align-self:flex-start !important;
+  }
+  /* 03. Full-width native-style bottom bar. Safe area is also opaque. */
+  .shell>#nav, body:has(#notes.active) #nav {
+    order:10; position:static !important; inset:auto !important; flex:0 0 auto;
+    width:calc(100% + 2 * var(--mobile-gutter)) !important;
+    max-width:none !important;
+    margin:0 calc(-1 * var(--mobile-gutter)) !important;
+    padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px)) !important;
+    display:grid !important; grid-template-columns:repeat(7,minmax(0,1fr)) !important;
+    gap:0 !important; border:0 !important; border-top:1px solid var(--line) !important;
+    border-radius:0 !important; box-shadow:none !important;
+    background:var(--paper) !important; z-index:1200 !important;
+  }
   #nav button {
-    min-width: 0 !important;
-    height: 46px !important;
-    min-height: 46px !important;
-    max-height: 46px !important;
-    padding: 6px 2px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 0 !important;
-    background: transparent !important;
-    border: 1px solid transparent !important;
-    border-radius: 12px !important;
+    position:relative; height:var(--mobile-tab-height) !important;
+    min-height:var(--mobile-tab-height) !important; max-height:var(--mobile-tab-height) !important;
+    display:flex !important; align-items:center !important; justify-content:center !important;
+    padding:0 !important; gap:0 !important; min-width:0 !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    background:transparent !important; color:var(--sub) !important;
   }
-
-  /* Mobile keeps icons only to reduce clutter. */
-  #nav button .nav-label { display: none !important; }
-  #nav button .nav-state-icon {
-    width: 24px !important;
-    height: 24px !important;
-    flex: 0 0 24px !important;
+  #nav button .nav-label { display:none !important; }
+  #nav button .nav-state-icon { width:24px !important; height:24px !important; flex:0 0 24px !important; }
+  #nav button.active, #nav button:not(.active):hover { background:transparent !important; }
+  #nav button.active { color:var(--accent) !important; }
+  #nav button.active::after {
+    content:""; position:absolute; top:0; left:10%; right:10%; height:3px;
+    border-radius:0 0 3px 3px; background:var(--accent); pointer-events:none;
   }
-
-  #nav button.active {
-    background: var(--pale) !important;
-    border-color: var(--accent) !important;
+  /* 04. One row of six pastel chapter tiles; fixed in the reading layout,
+     not overlaid on the scrollable content. */
+  #notes.view.active { overflow:hidden !important; padding-bottom:0 !important; }
+  #notes.active .study {
+    display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:auto minmax(0,1fr) !important;
+    height:100% !important; min-height:0; gap:7px !important; overflow:hidden !important;
   }
-
-  #nav button:not(.active):hover {
-    background: transparent !important;
-    border-color: transparent !important;
+  #notes .study .toc {
+    position:static !important; top:auto !important; display:grid !important;
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    gap:5px !important; padding:6px !important; height:auto !important;
+    min-height:0 !important; max-height:none !important; overflow:hidden !important;
+    margin:0 !important; background:var(--paper) !important;
   }
-
-  /* During a live practice/exam workspace, hide header + tab bar for focus. */
-  body:has(.view.active .quiz-layout) .shell > #nav,
-  body:has(.view.active .quiz-layout) .shell > .mast {
-    display: none !important;
+  #notes .study .toc button {
+    display:flex !important; flex-direction:column !important; align-items:center !important;
+    justify-content:center !important; width:100% !important; min-width:0 !important;
+    height:44px !important; min-height:44px !important; max-height:44px !important;
+    padding:2px !important; margin:0 !important; gap:1px !important;
+    border:1px solid var(--chapter-edge) !important; border-radius:7px !important;
+    background:var(--chapter-pastel) !important; color:var(--chapter) !important;
   }
-
+  #notes .study .toc button.active { border:2px solid var(--chapter) !important; }
+  #notes .study .toc button::after { content:attr(data-ch); font-size:10px; line-height:1; font-weight:600; }
+  #notes .study .toc .chapter-nav-label, #notes .study .toc .eyebrow, #notes .study .toc h3 { display:none !important; }
+  #notes .study .toc .chapter-icon, #notes .study .toc .chapter-icon .chapter-state-icon {
+    width:21px !important; height:21px !important; flex:0 0 21px !important;
+  }
+  #notes .study .toc .mobile-chapter-current {
+    display:block; grid-column:1/-1; text-align:center; font-size:11px;
+    font-weight:600; line-height:1.25; color:var(--text); padding:1px 0;
+  }
+  #notes .notes-pane {
+    height:100% !important; min-height:0 !important; overflow-y:auto !important;
+    overflow-x:hidden !important; padding:0 0 10px !important; margin:0 !important;
+  }
+  /* 05. Popup is clipped to available reading space by v21-ui-script. */
+  .v21-menu { box-shadow:none !important; overscroll-behavior:contain; }
+  html[data-storage-error] #storageWarning { bottom:calc(var(--mobile-tab-height) + env(safe-area-inset-bottom,0px) + 4px); }
+  /* Practice and exam continue to use their own focus workspace. */
+  body:has(.view.active .quiz-layout) .shell>#nav,
+  body:has(.view.active .quiz-layout) .shell>.mast,
+  body:has(#notes.active .quiz-layout) #nav { display:none !important; }
   body:has(.view.active .quiz-layout) .shell {
-    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    padding:max(5px,env(safe-area-inset-top,0px)) 7px max(5px,env(safe-area-inset-bottom,0px)) !important;
   }
 }
-
-@media (max-width:420px) {
-  .mast { margin-top: 12px !important; }
-  .brand-copy h1 { font-size: clamp(18px, 6vw, 22px) !important; }
-  .brand-copy .small { font-size: 10px !important; }
+@media screen and (max-width:350px) {
+  :root { --mobile-gutter:8px; --mobile-brand-size:46px; }
+  .brand-lockup { gap:5px !important; }
+  .mast #theme { width:28px !important; min-width:28px !important; height:30px !important; min-height:30px !important; flex-basis:28px; }
+  .mast .brand-copy .eyebrow { font-size:7.5px !important; }
+  .mast .brand-copy h1 { font-size:12.5px !important; }
 }
 </style>
 
@@ -27510,7 +27578,7 @@ function focusLesson(id) { let el = $(id); if (el) {
 function openChapterFormulas(ch) { formulaCh = String(ch); formulaQuery = ''; let f = $('formulaSearch'); if (f)
     f.value = ''; go('formula'); renderFormulas(); }
 function outlineTopic(x, i) { return `<details id="${x.id}" class="note outline-topic" ${i === 0 ? 'open' : ''}><summary><span class="priority priority-${x.priority.toLowerCase()}">${E(x.priority)}</span><span class="topic-title">${i + 1}. ${E(x.title)}</span><span class="small topic-ref">§ ${E(x.ref)}</span></summary><div class="body lesson-body"><p class="objective"><b>Mục tiêu:</b> ${E(x.goal)}</p><h4>Kiến thức cần nắm</h4><ul class="study-points">${x.points.map(p => `<li>${richMath(p)}</li>`).join('')}</ul><div class="method-block"><h4>Cách nhận diện và xử lý dạng đề</h4><p>${richMath(x.method)}</p></div><div class="trap-line"><b>Lưu ý dễ nhầm:</b> ${richMath(x.trap)}</div><details class="recall"><summary>Tự kiểm tra · ${E(x.recall)}</summary><p>${richMath(x.answer)}</p></details></div></details>`; }
-function notesRender() { const kw = normalizeText($('noteSearch').value.trim()); $('toc').innerHTML = '<div class="eyebrow">6 CHƯƠNG</div><h3>Mục lục</h3>' + CH.slice(1).map((c, i) => `<button class="${!kw && noteCh === i + 1 ? 'active' : ''}" data-ch="${i + 1}" title="${i + 1}. ${E(c)}" aria-label="Chương ${i + 1}. ${E(c)}" aria-pressed="${!kw && noteCh === i + 1}" onclick="noteCh=${i + 1};$('noteSearch').value='';notesRender();document.querySelector('.notes-pane').scrollTop=0;resetViewScroll()"><span class="chapter-icon">${CHIC[i + 1]}</span><span class="chapter-nav-label">${i + 1}. ${E(c)}</span></button>`).join(''); let cs = OUTLINE.filter(c => kw || c.n === noteCh).map(c => { let all = normalizeText(c.name + ' ' + c.title).includes(kw); return { ...c, sections: c.sections.filter(x => !kw || all || normalizeText([x.title, x.goal, ...x.points, x.method, x.trap, x.recall, x.answer].join(' ')).includes(kw)), examples: c.examples.filter(x => !kw || all || normalizeText(x.title + ' ' + x.q + ' ' + x.a).includes(kw)) }; }).filter(c => c.sections.length || c.examples.length); $('noteBody').innerHTML = cs.length ? cs.map(c => `<article class="card outline-card"><div class="eyebrow">CHAPTER ${c.n} · ${c.sections.length} mục kiến thức · ${c.examples.length} bài mẫu</div><h2 class="chapter-title">${E(c.title)}</h2><p class="chapter-goal">${E(c.goal)}</p><p class="small source-ref">Kurose–Ross 9e: tr. ${E(c.book)} · Slide VER9 PDF tr. ${E(c.slide)} · Đề thử: câu ${E(c.original)}</p><div class="row outline-actions"><button class="primary" onclick="openPractice('${c.n}','all','all','all')">Luyện cả chương</button><button onclick="openChapterFormulas(${c.n})">Công thức chương</button><button onclick="openPractice('${c.n}','all','num',10)">10 bài tính</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=true)">Mở các mục</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=false)">Thu gọn</button></div>${mindMap(c)}<div class="outline-index"><h4>Nội dung cần học</h4><div class="outline-index-grid">${c.sections.map((x, i) => `<button onclick="focusLesson('${x.id}')"><span>${i + 1}.</span><span>${E(x.title)}</span></button>`).join('')}</div></div>${c.sections.map((x, i) => outlineTopic(x, kw ? 0 : i)).join('')}<section class="example-section"><div class="row between"><h3>Bài mẫu theo chương (${c.examples.length})</h3><span class="small">Tự giải trước khi mở đáp án</span></div>${c.examples.map(x => `<details class="note example-note" ${kw ? 'open' : ''}><summary>${E(x.title)}</summary><div class="body lesson-body"><p class="small">${E(x.source)}</p>${x.q}<details class="recall example-answer"><summary>Xem lời giải từng bước</summary><div>${x.a}</div></details></div></details>`).join('')}</section></article>`).join('') : '<div class="card">Không thấy nội dung phù hợp. Thử từ khóa ngắn hơn, ví dụ: ACK, DNS, CRC.</div>'; }
+function notesRender() { const kw = normalizeText($('noteSearch').value.trim()); $('toc').innerHTML = '<div class="eyebrow">6 CHƯƠNG</div><h3>Mục lục</h3>' + CH.slice(1).map((c, i) => `<button class="${!kw && noteCh === i + 1 ? 'active' : ''}" data-ch="${i + 1}" title="${i + 1}. ${E(c)}" aria-label="Chương ${i + 1}. ${E(c)}" aria-pressed="${!kw && noteCh === i + 1}" onclick="noteCh=${i + 1};$('noteSearch').value='';notesRender();document.querySelector('.notes-pane').scrollTop=0;resetViewScroll()"><span class="chapter-icon">${CHIC[i + 1]}</span><span class="chapter-nav-label">${i + 1}. ${E(c)}</span></button>`).join(''); $('toc').insertAdjacentHTML('beforeend', `<div class="mobile-chapter-current" aria-live="polite">${kw ? 'Kết quả tìm kiếm · 6 chương' : E(noteCh + '. ' + CH[noteCh])}</div>`); let cs = OUTLINE.filter(c => kw || c.n === noteCh).map(c => { let all = normalizeText(c.name + ' ' + c.title).includes(kw); return { ...c, sections: c.sections.filter(x => !kw || all || normalizeText([x.title, x.goal, ...x.points, x.method, x.trap, x.recall, x.answer].join(' ')).includes(kw)), examples: c.examples.filter(x => !kw || all || normalizeText(x.title + ' ' + x.q + ' ' + x.a).includes(kw)) }; }).filter(c => c.sections.length || c.examples.length); $('noteBody').innerHTML = cs.length ? cs.map(c => `<article class="card outline-card"><div class="eyebrow">CHAPTER ${c.n} · ${c.sections.length} mục kiến thức · ${c.examples.length} bài mẫu</div><h2 class="chapter-title">${E(c.title)}</h2><p class="chapter-goal">${E(c.goal)}</p><p class="small source-ref">Kurose–Ross 9e: tr. ${E(c.book)} · Slide VER9 PDF tr. ${E(c.slide)} · Đề thử: câu ${E(c.original)}</p><div class="row outline-actions"><button class="primary" onclick="openPractice('${c.n}','all','all','all')">Luyện cả chương</button><button onclick="openChapterFormulas(${c.n})">Công thức chương</button><button onclick="openPractice('${c.n}','all','num',10)">10 bài tính</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=true)">Mở các mục</button><button onclick="this.closest('.outline-card').querySelectorAll('.outline-topic').forEach(x=>x.open=false)">Thu gọn</button></div>${mindMap(c)}<div class="outline-index"><h4>Nội dung cần học</h4><div class="outline-index-grid">${c.sections.map((x, i) => `<button onclick="focusLesson('${x.id}')"><span>${i + 1}.</span><span>${E(x.title)}</span></button>`).join('')}</div></div>${c.sections.map((x, i) => outlineTopic(x, kw ? 0 : i)).join('')}<section class="example-section"><div class="row between"><h3>Bài mẫu theo chương (${c.examples.length})</h3><span class="small">Tự giải trước khi mở đáp án</span></div>${c.examples.map(x => `<details class="note example-note" ${kw ? 'open' : ''}><summary>${E(x.title)}</summary><div class="body lesson-body"><p class="small">${E(x.source)}</p>${x.q}<details class="recall example-answer"><summary>Xem lời giải từng bước</summary><div>${x.a}</div></details></div></details>`).join('')}</section></article>`).join('') : '<div class="card">Không thấy nội dung phù hợp. Thử từ khóa ngắn hơn, ví dụ: ACK, DNS, CRC.</div>'; }
 $('noteSearch').oninput = notesRender;
 const optionsCh = '<option value="all">Tất cả chương</option>' + CH.slice(1).map((c, i) => `<option value="${i + 1}">Ch ${i + 1} · ${E(c)}</option>`).join('');
 $('pch').innerHTML = optionsCh;
@@ -28537,7 +28605,20 @@ else
             close();
             return;
         }
-    } let w = Math.min(innerWidth - 16, Math.max(r.width, 220)); menu.style.width = w + 'px'; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; let down = innerHeight - r.bottom - 10, up = r.top - 10; let below = down >= Math.min(menu.scrollHeight, 300) || down >= up; menu.style.maxHeight = Math.max(80, Math.min(300, below ? down : up)) + 'px'; menu.style.top = (below ? r.bottom + 5 : Math.max(8, r.top - menu.offsetHeight - 5)) + 'px'; }
+    } let w = Math.min(innerWidth - 16, Math.max(r.width, 220)); menu.style.width = w + 'px'; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; let topEdge = 8, bottomEdge = innerHeight - 8;
+    if (matchMedia('(max-width:780px)').matches) {
+        const nav = document.getElementById('nav');
+        const nr = nav?.getBoundingClientRect();
+        if (nr?.height) bottomEdge = Math.min(bottomEdge, nr.top - 4);
+        if (pane) { const pr = pane.getBoundingClientRect(); topEdge = Math.max(topEdge, pr.top + 4); bottomEdge = Math.min(bottomEdge, pr.bottom - 4); }
+        if (r.top >= bottomEdge || r.bottom <= topEdge) { close(); return; }
+    }
+    let down = bottomEdge - r.bottom - 5, up = r.top - topEdge - 5;
+    let below = down >= Math.min(menu.scrollHeight, 300) || down >= up;
+    const available = Math.max(0, below ? down : up);
+    if (available < 32) { close(); return; }
+    menu.style.maxHeight = Math.min(300, available) + 'px';
+    menu.style.top = (below ? r.bottom + 5 : Math.max(topEdge, r.top - menu.offsetHeight - 5)) + 'px'; }
     function open(a) { if (active === a) {
         close(true);
         return;
