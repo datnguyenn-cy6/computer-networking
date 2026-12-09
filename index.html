@@ -1,5 +1,17 @@
 <!doctype html>
-<!-- INT2213 | Bản độc lập. Tìm quiz-workspace để sửa giao diện làm bài. -->
+<!-- INT2213 | BẢN HTML ĐỘC LẬP
+  Cách chỉnh sửa: Ctrl+F theo ID hoặc tiêu đề:
+  1. layout-polish      : font, màu, căn lề, logo, footer, fullscreen và mobile
+     app-customization : kích thước cơ bản của ứng dụng
+     layout-behavior   : đo thanh cuộn, footer và toàn màn hình
+  2. quiz-workspace    : kích thước dashboard, bản đồ câu, đánh dấu
+  3. study-data        : ngân hàng câu hỏi, đề cương, công thức (giữ nguyên ID câu)
+  4. study-app         : bộ lọc, lưu tiến độ, chấm điểm, điều hướng; có tiêu đề từng nhóm
+  5. shared-disclosure : chevron đóng/mở dùng chung; v21-ui-script : dropdown
+     v23-math-fit      : hiển thị công thức; quiz-ui-dialogs : hộp thoại và Tổng quan
+  6. schoolLogo / site-credit : logo và tác giả; logo.png đặt cùng thư mục index.html
+  Không đổi KEY lưu trữ nếu muốn giữ tiến độ. Không cần Internet để làm bài.
+-->
 <html lang="vi">
 <head>
     <meta charset="utf-8">
@@ -11,7 +23,8 @@
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%233265CB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' class='icon icon-tabler icons-tabler-outline icon-tabler-router'%3E%3Cpath stroke='none' d='M0 0h24v24H0z' fill='none' /%3E%3Cpath d='M3 15a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -4' /%3E%3Cpath d='M17 17l0 .01' /%3E%3Cpath d='M13 17l0 .01' /%3E%3Cpath d='M15 13l0 -2' /%3E%3Cpath d='M11.75 8.75a4 4 0 0 1 6.5 0' /%3E%3Cpath d='M8.5 6.5a8 8 0 0 1 13 0' /%3E%3C/svg%3E">
 
-    <style>
+    <!-- CSS nền và các thành phần; giữ thứ tự cascade để không thay đổi giao diện hiện có. -->
+<style id="base-components">
 
 :root {
   --bg: #f3f6fa;
@@ -50,7 +63,7 @@ html[data-dark] {
 }
 body {
   margin: 0;
-  font: 16px/1.65 "Segoe UI",Arial,sans-serif;
+  font: 16px/1.65 var(--study-font);
   background: var(--bg);
   color: var(--text);
 }
@@ -537,9 +550,7 @@ footer {
     grid-template-columns: repeat(10,1fr);
     max-height: 145px;
   }
-  .card {
-    padding: 15px;
-  }
+  
   nav {
     position: static;
   }
@@ -551,10 +562,7 @@ footer {
   nav,.mast button,.controls,.toc,button,.side,footer {
     display: none !important;
   }
-  .shell {
-    max-width: none;
-    padding: 0;
-  }
+  
   .study,.testlayout {
     display: block;
   }
@@ -588,12 +596,12 @@ html[data-dark] {
   --pale: #25463e;
 }
 body {
-  font-family: Arial,sans-serif;
+  font-family: var(--study-font);
   font-size: 16px;
   line-height: 1.55;
 }
 button,input,select,textarea,code,kbd,pre {
-  font-family: inherit;
+  font-family: var(--study-font);
   font-size: inherit;
 }
 button.primary {
@@ -610,9 +618,7 @@ nav button {
   border-radius: 6px;
   font-size: 14px;
 }
-nav button.active {
-  box-shadow: inset 0 -3px var(--accent);
-}
+
 .shell {
   max-width: 1320px;
   padding-top: 16px;
@@ -666,23 +672,7 @@ nav button.active {
   color: #164b3c;
   border-color: #ddf6e8;
 }
-.hero-clock {
-  border-left: 1px solid #85b4a0;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-.hero-clock strong {
-  font-size: 43px;
-  letter-spacing: -1px;
-  font-variant-numeric: tabular-nums;
-}
-.hero-clock span {
-  font-size: 12px;
-  letter-spacing: 1px;
-}
+
 .metrics {
   margin-bottom: 20px;
 }
@@ -696,9 +686,7 @@ nav button.active {
 .sectionhead {
   margin: 24px 0 10px;
 }
-.sectionhead h2 {
-  margin: 0;
-}
+
 .daytabs {
   margin-bottom: 12px;
 }
@@ -784,11 +772,11 @@ nav button.active {
   white-space: pre-wrap;
 }
 .mono,code,pre {
-  font-family: inherit !important;
+  font-family: var(--study-font) !important;
   font-variant-numeric: tabular-nums;
 }
 .note code,.body code {
-  font-family: inherit !important;
+  font-family: var(--study-font) !important;
 }
 .opt {
   font-size: 16px;
@@ -825,15 +813,7 @@ table tr:nth-child(even) td {
     grid-template-columns: 1fr;
     padding: 20px;
   }
-  .hero-clock {
-    border-left: none;
-    border-top: 1px solid #85b4a0;
-    align-items: flex-start;
-    padding: 8px 0 0;
-  }
-  .hero-clock strong {
-    font-size: 32px;
-  }
+
   .chaptergrid,.banklist {
     grid-template-columns: 1fr;
   }
@@ -959,9 +939,7 @@ html[data-dark] {
 .hero p {
   color: #e1edff;
 }
-.hero-clock {
-  border-color: #91baff;
-}
+
 .hero button:not(.primary),.hero button.primary {
   background: #f1f6ff;
   color: #164a9d;
@@ -1572,7 +1550,7 @@ html[data-dark] {
   --shadow: none;
 }
 body {
-  font: 14px/1.55 Arial,sans-serif;
+  font: 14px/1.55 var(--study-font);
 }
 h1 {
   font-size: 26px;
@@ -1604,9 +1582,7 @@ p {
   max-width: 1160px;
   padding: 18px 20px 30px;
 }
-.mast {
-  align-items: center;
-}
+
 .mast .small {
   margin: 4px 0;
 }
@@ -1684,14 +1660,7 @@ nav button.active {
   font-size: 27px;
   color: var(--text);
 }
-.hero-clock {
-  color: var(--accent);
-  border-color: var(--line);
-  background: var(--pale);
-}
-.hero-clock strong,.hero-clock span {
-  color: var(--accent);
-}
+
 .hero button.primary {
   background: #285bd4;
   color: #fff;
@@ -1798,9 +1767,7 @@ nav button.active {
   font-size: 12px;
   margin: 4px 0;
 }
-.practice-config:has(#practiceFilters:not([open])) .row.between {
-  display: none;
-}
+
 .practice-config:has(#practiceFilters:not([open])) {
   background: transparent;
   border: 0;
@@ -2241,9 +2208,7 @@ footer {
   .mast h1 {
     font-size: 21px;
   }
-  .practice-columns {
-    grid-template-columns: minmax(0,1fr);
-  }
+  
   .practice-map {
     display: none;
   }
@@ -2328,9 +2293,7 @@ footer {
     height: auto;
     overflow: visible;
   }
-  .question-scroll {
-    overflow: visible;
-  }
+  
   .practice-columns {
     display: block;
   }
@@ -2389,13 +2352,11 @@ html[data-dark] {
   --shadow: none;
 }
 body {
-  font-family: Arial,sans-serif;
+  font-family: var(--study-font);
   font-size: 14px;
   line-height: 1.6;
 }
-button,input,select,textarea,code,kbd,pre {
-  font-family: Arial,sans-serif;
-}
+
 .shell {
   max-width: 1240px;
 }
@@ -2474,14 +2435,7 @@ nav button {
   font-weight: 700;
   color: var(--text);
 }
-.library-panel>summary::before {
-  content: "▸";
-  color: var(--accent);
-  margin-right: 1px;
-}
-.library-panel[open]>summary::before {
-  content: "▾";
-}
+
 .library-panel>summary>span:first-of-type {
   flex: 1;
 }
@@ -2764,9 +2718,7 @@ nav button {
   align-items: baseline;
   gap: 6px;
 }
-.note summary::marker {
-  color: var(--accent);
-}
+
 /* V10: one layout system, one outline; no legacy theory accordion */
 :root {
   --bg: #f3f5f8;
@@ -2804,10 +2756,10 @@ html[data-dark] {
   --shadow: none;
 }
 body {
-  font: 14px/1.65 Arial,sans-serif;
+  font: 14px/1.65 var(--study-font);
 }
 button,input,select,textarea,code,kbd,pre {
-  font-family: Arial,sans-serif;
+  font-family: var(--study-font);
 }
 h1,h2,h3,h4 {
   line-height: 1.3;
@@ -2951,19 +2903,7 @@ nav .ico {
   max-width: 700px;
   font-size: 14px;
 }
-.hero-clock {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px;
-  background: var(--pale);
-}
-.hero-clock strong {
-  font-size: 38px;
-}
-.hero-clock span {
-  font-size: 10px;
-  letter-spacing: .65px;
-}
+
 .metrics,.stats-grid {
   grid-template-columns: repeat(4,minmax(0,1fr));
   gap: var(--gap);
@@ -3247,19 +3187,7 @@ nav .ico {
   line-height: 1.45;
   color: var(--text);
 }
-.outline-topic>summary::-webkit-details-marker {
-  display: none;
-}
-.outline-topic>summary .topic-title:before {
-  content: "›";
-  display: inline-block;
-  margin-right: 7px;
-  color: var(--accent);
-  font-weight: 700;
-}
-.outline-topic[open]>summary .topic-title:before {
-  content: "⌄";
-}
+
 .outline-topic[open]>summary {
   background: var(--pale);
 }
@@ -3335,13 +3263,7 @@ nav .ico {
   cursor: pointer;
   color: var(--accent);
 }
-.recall>summary:before {
-  content: "?";
-  font-size: 12px;
-  display: inline-block;
-  width: 17px;
-  color: var(--accent);
-}
+
 .recall p {
   margin: 5px 0 0 !important;
 }
@@ -3365,12 +3287,7 @@ nav .ico {
 .example-note .body {
   padding: 12px 14px;
 }
-.example-answer>summary:before {
-  content: "+";
-}
-.example-answer[open]>summary:before {
-  content: "−";
-}
+
 .example-note .lesson-body table {
   display: table;
   width: 100%;
@@ -3427,10 +3344,7 @@ nav .ico {
 .formula-group table {
   min-width: 720px;
 }
-.scroll {
-  max-width: 100%;
-  overflow-x: auto;
-}
+
 .source-details {
   font-size: 13px;
 }
@@ -3488,14 +3402,7 @@ nav .ico {
   .hero h2 {
     font-size: 22px;
   }
-  .hero-clock {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 10px;
-  }
-  .hero-clock strong {
-    font-size: 28px;
-  }
+
   .metrics,.stats-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
@@ -3844,15 +3751,11 @@ nav .ico {
   margin-bottom: 8px;
 }
 @media(max-width:900px){
-  #nav {
-    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
-  }
+  
   .chapter-picker {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
-  .v11-filters .controls {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
+  
 }
 @media(max-width:520px){
   #nav {
@@ -4158,11 +4061,7 @@ html[data-dark] .seg-bad {
   width: 18px;
   height: 18px;
 }
-.shell {
-  max-width: 1280px !important;
-  width: 100%;
-  padding-inline: clamp(12px,2.5vw,28px);
-}
+
 .view,.card,.study>*,.practice-columns>*,.testlayout>* {
   min-width: 0;
 }
@@ -4547,9 +4446,7 @@ html[data-dark] .seg-bad {
   .chapter-choice {
     min-height: 48px;
   }
-  .hero-clock {
-    min-height: 62px;
-  }
+  
   .stats-grid .stat b {
     font-size: 23px;
   }
@@ -4672,7 +4569,7 @@ html[data-dark] {
   color-scheme: dark;
 }
 body,button,input,select,textarea {
-  font-family: Arial,sans-serif;
+  font-family: var(--study-font);
 }
 body {
   background: var(--bg);
@@ -4758,9 +4655,7 @@ input::placeholder {
 input[type=checkbox],input[type=radio] {
   accent-color: #1760d2;
 }
-.controls label {
-  min-width: 0;
-}
+
 .controls select,.controls input {
   width: 100%;
   min-height: 42px;
@@ -4790,7 +4685,7 @@ input[type=checkbox],input[type=radio] {
 .chaptergrid>* {
   min-width: 0;
 }
-.formula-group>header,.hero-clock {
+.formula-group>header {
   background: var(--pale);
   color: var(--accent);
 }
@@ -4921,9 +4816,7 @@ html[data-dark] .seg-bad {
   .row {
     flex-wrap: wrap;
   }
-  .hero-clock {
-    min-width: 0;
-  }
+  
   .formula-group tr {
     padding: 12px;
   }
@@ -4993,7 +4886,7 @@ html[data-dark] .seg-bad {
 </style>
 <style id="v21-ui">
 body,button,input,select,textarea,kbd,pre,code {
-  font-family: Arial,Helvetica,sans-serif !important;
+  font-family: var(--study-font) !important;
 }
 button,select,input,textarea {
   letter-spacing: normal;
@@ -5271,7 +5164,7 @@ label:has(>input[type=checkbox]) {
 }
 .mid26-actions button,.mid26-quick button {
   min-height: 42px;
-  font: 600 14px Arial,sans-serif;
+  font: 600 14px var(--study-font);
 }
 .mid26-quick {
   margin: 0 0 12px;
@@ -5435,51 +5328,7 @@ html[data-dark] {
 .v23-hero .row button {
   min-height: 42px;
 }
-.v23-clock {
-  border: 0;
-  background: transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  gap: 5px;
-}
-.clock-dial {
-  width: 142px;
-  aspect-ratio: 1;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.clock-dial svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.clock-dial>div {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-}
-.v23-clock .clock-dial strong {
-  font-size: 35px;
-  line-height: 1;
-  font-weight: 750;
-  letter-spacing: -1px;
-}
-.v23-clock .clock-dial span {
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  color: var(--sub);
-}
-.v23-clock .clock-caption {
-  color: var(--sub);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-align: center;
-}
+
 .mid26-score {
   border-radius: 999px;
   background: var(--pale);
@@ -5520,52 +5369,14 @@ html[data-dark] {
   background: color-mix(in srgb,var(--chapter,var(--accent)) 8%,var(--paper));
   border-color: color-mix(in srgb,var(--chapter,var(--accent)) 28%,var(--line));
 }
-[data-ch="1"] {
-  --chapter: #2863C5;
-}
-[data-ch="2"] {
-  --chapter: #7745BE;
-}
-[data-ch="3"] {
-  --chapter: #087D88;
-}
-[data-ch="4"] {
-  --chapter: #886000;
-}
-[data-ch="5"] {
-  --chapter: #B83B4D;
-}
-[data-ch="6"] {
-  --chapter: #187D4E;
-}
-html[data-dark] [data-ch="1"] {
-  --chapter: #AAC8FF;
-}
-html[data-dark] [data-ch="2"] {
-  --chapter: #D5BCFF;
-}
-html[data-dark] [data-ch="3"] {
-  --chapter: #8BE0E5;
-}
-html[data-dark] [data-ch="4"] {
-  --chapter: #F6D77A;
-}
-html[data-dark] [data-ch="5"] {
-  --chapter: #FFB2BA;
-}
-html[data-dark] [data-ch="6"] {
-  --chapter: #A1E7BB;
-}
+
 .chapter-choice.selected,.chapter-pick.selected {
   background: color-mix(in srgb,var(--chapter) 9%,var(--paper)) !important;
   border-color: var(--chapter) !important;
   color: var(--text) !important;
   box-shadow: none !important;
 }
-.chapter-choice.selected .choice-check {
-  background: var(--chapter);
-  border-color: var(--chapter);
-}
+
 html[data-dark] .chapter-choice.selected .choice-check:after {
   border-color: #17253b;
 }
@@ -5724,7 +5535,7 @@ label:has(>input[type=checkbox]) {
 #formula .formula-group td,#formula .formula-group th,#formula .reference-grid td,#formula .reference-grid th {
   font-size: 14px;
   line-height: 1.6;
-  font-family: Arial,Helvetica,sans-serif;
+  font-family: var(--study-font);
   overflow-wrap: anywhere;
 }
 #formula .formula-group td:nth-child(2) {
@@ -5820,12 +5631,7 @@ label:has(>input[type=checkbox]) {
     grid-template-columns: minmax(0,1fr) 155px;
     padding: 17px;
   }
-  .clock-dial {
-    width: 120px;
-  }
-  .v23-clock .clock-dial strong {
-    font-size: 30px;
-  }
+
 }
 @media(max-width:600px){
   #nav button {
@@ -5837,25 +5643,7 @@ label:has(>input[type=checkbox]) {
     gap: 14px;
     padding: 15px;
   }
-  .v23-clock {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 15px;
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
-  }
-  .clock-dial {
-    width: 90px;
-  }
-  .v23-clock .clock-dial strong {
-    font-size: 24px;
-  }
-  .v23-clock .clock-dial span {
-    font-size: 9px;
-  }
-  .v23-clock .clock-caption {
-    font-size: 13px;
-  }
+
   .v23-hero .row button {
     flex: 1 1 auto;
     font-size: 12px;
@@ -5957,9 +5745,7 @@ label:has(>input[type=checkbox]) {
   #formula .formula-group thead {
     display: table-header-group;
   }
-  .v23-clock {
-    display: none;
-  }
+  
 }
 </style><style id="pastel-ui">
 /* Flat pastel system, no decorative shadows */
@@ -5988,10 +5774,7 @@ html[data-dark] {
   --good: #263f37;
   --badbg: #48313e;
 }
-*,*::before,*::after {
-  box-shadow: none !important;
-  text-shadow: none !important;
-}
+
 button.primary,.hero button.primary {
   background: #365fbe;
   border-color: #365fbe;
@@ -6031,42 +5814,7 @@ html[data-dark] button.primary,html[data-dark] .hero button.primary {
 .mast .version {
   display: none !important;
 }
-[data-ch="1"] {
-  --chapter: #2863C5;
-}
-[data-ch="2"] {
-  --chapter: #7745BE;
-}
-[data-ch="3"] {
-  --chapter: #087D88;
-}
-[data-ch="4"] {
-  --chapter: #886000;
-}
-[data-ch="5"] {
-  --chapter: #B83B4D;
-}
-[data-ch="6"] {
-  --chapter: #187D4E;
-}
-html[data-dark] [data-ch="1"] {
-  --chapter: #AAC8FF;
-}
-html[data-dark] [data-ch="2"] {
-  --chapter: #D5BCFF;
-}
-html[data-dark] [data-ch="3"] {
-  --chapter: #8BE0E5;
-}
-html[data-dark] [data-ch="4"] {
-  --chapter: #F6D77A;
-}
-html[data-dark] [data-ch="5"] {
-  --chapter: #FFB2BA;
-}
-html[data-dark] [data-ch="6"] {
-  --chapter: #A1E7BB;
-}
+
 .chapter-choice.selected,.chapter-pick.selected {
   background: color-mix(in srgb,var(--chapter) 11%,var(--paper)) !important;
   border-color: color-mix(in srgb,var(--chapter) 76%,var(--line)) !important;
@@ -6084,10 +5832,7 @@ html[data-dark] [data-ch="6"] {
 .chapter-choice .choice-check {
   border-radius: 5px;
 }
-.chapter-choice.selected .choice-check {
-  background: var(--chapter);
-  border-color: var(--chapter);
-}
+
 .chapter-icon {
   display: inline-flex;
   align-items: center;
@@ -6115,19 +5860,7 @@ html[data-dark] [data-ch="6"] {
   gap: 16px;
   padding: 20px;
 }
-.clock-dial {
-  width: 132px;
-}
-.clock-dial svg circle {
-  stroke-width: 8;
-}
-.v23-clock .clock-dial strong {
-  font-size: 35px;
-}
-.v23-clock {
-  padding: 0;
-  border: 0;
-}
+
 .v23-hero .row {
   margin-top: 10px;
 }
@@ -6258,7 +5991,7 @@ html[data-dark] [data-ch="6"] {
   body:has(#notes.active) .mast,body:has(#notes.active) #nav {
     flex: none;
   }
-  body:has(#notes.active) footer {
+  body:has(#notes.active) .shell>footer {
     display: none;
   }
   #notes.active {
@@ -6371,12 +6104,7 @@ html[data-dark] [data-ch="6"] {
     gap: 8px;
     padding: 14px;
   }
-  .clock-dial {
-    width: 93px;
-  }
-  .v23-clock .clock-dial strong {
-    font-size: 25px;
-  }
+
   .v23-hero h2 {
     font-size: 21px;
   }
@@ -6449,7 +6177,7 @@ html[data-dark] {
   --warnbg: #51401f;
 }
 body,button,input,select,textarea,code,kbd,pre {
-  font-family: "Google Sans","Google Sans Text","Product Sans","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif !important;
+  font-family: var(--study-font) !important;
 }
 body {
   letter-spacing: -.01em;
@@ -6609,19 +6337,7 @@ html[data-dark] [data-ch="6"] {
   grid-template-columns: minmax(0,1fr) 180px !important;
   gap: 16px !important;
 }
-.clock-dial {
-  width: 132px !important;
-}
-.clock-dial svg circle {
-  stroke-width: 9 !important;
-}
-.v23-clock .clock-dial strong {
-  font-size: 34px !important;
-  letter-spacing: -1px;
-}
-.v23-clock .clock-caption,.v23-clock .clock-dial span {
-  display: none !important;
-}
+
 .exam-timer {
   display: grid;
   justify-items: center;
@@ -6682,9 +6398,7 @@ html[data-dark] [data-ch="6"] {
     min-height: 46px;
     font-size: 13px !important;
   }
-  .clock-dial {
-    width: 110px !important;
-  }
+  
   .timer-ring {
     width: 128px;
     height: 128px;
@@ -6712,12 +6426,7 @@ html[data-dark] [data-ch="6"] {
     padding: 14px !important;
     gap: 10px !important;
   }
-  .clock-dial {
-    width: 94px !important;
-  }
-  .v23-clock .clock-dial strong {
-    font-size: 24px !important;
-  }
+
   .timer-ring {
     width: 104px;
     height: 104px;
@@ -7257,7 +6966,7 @@ button.primary,html[data-dark] button.primary,html[data-dark] .hero button.prima
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
 <style id="v27-refine">
 :root {
-  --study-font: "Google Sans","Google Sans Text","Product Sans","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  --study-font: "Google Sans", sans-serif;
 }
 html,body,button,input,select,textarea,code,kbd,pre {
   font-family: var(--study-font) !important;
@@ -8095,10 +7804,310 @@ html[data-dark] {
   .quiz-layout .quiz-question-head {gap:5px;}
 }
 </style>
-</head><body><div class="shell"><header class="mast"><div><div class="eyebrow">University of Engineering and Technology</div><h1>INT2213 - Computer Networking</h1><p class="small">Giáo trình Computer Networking A Top-Down Approach, 9th Edition</p></div><button id="theme" title="Đổi giao diện sáng/tối" aria-label="Bật giao diện tối">☾</button></header><nav id="nav"><button data-tab="home" class="active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg>Tổng quan</button><button data-tab="notes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 6 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 1Z"/></svg>Đề cương</button><button data-tab="formula"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4H5l7 8-7 8h14"/></svg>Công thức</button><button data-tab="practice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l1-5L17 3l4 4L9 19l-5 1Z"/></svg>Ôn luyện</button><button data-tab="exam"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Thi thử</button><button data-tab="bank"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Đề các năm</button><button data-tab="checklist"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 3-4M11 6h10m-18 6 2 2 3-4M11 12h10m-18 6 2 2 3-4M11 18h10"/></svg>Checklist</button><button data-tab="history"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg>Thống kê</button></nav>
+
+<style id="app-customization">
+
+/* ===============================================================
+   UI CUSTOMIZATION — EDIT THIS SECTION FIRST
+   01. Layout tokens and branding  02. Main navigation
+   03. Practice filters              04. Mobile focus mode
+   05. Desktop quiz                  06. Responsive & print
+   =============================================================== */
+/* 01 — layout tokens */
+:root { --app-max: 1520px; --app-gutter: clamp(14px,2vw,30px); --app-nav-gap: 6px; --app-footer-size: 12px; }
+body .shell, body:has(#notes.active) .shell, body:has(#practice.active .practice-workspace) .shell {
+  max-width: var(--app-max) !important; padding: 12px var(--app-gutter) max(5px,env(safe-area-inset-bottom)) !important;
+}
+.brand-lockup { display:flex; align-items:center; gap:12px; min-width:0; }
+.brand-logo { width:54px; height:54px; flex:0 0 54px; display:grid; place-items:center; }
+.brand-logo img { width:100%; height:100%; object-fit:contain; }
+.brand-fallback { color:var(--accent); background:var(--pale); border:1px solid var(--line); border-radius:9px; width:100%; height:100%; display:grid; place-items:center; font-weight:700; font-size:18px; }
+.brand-logo [hidden] { display:none !important; }
+.brand-copy { min-width:0; }
+.mast h1 { margin:2px 0 3px !important; font-size:clamp(21px,2.2vw,30px) !important; }
+.mast .small { margin:0 !important; }
+.mast .eyebrow { letter-spacing:1.2px; }
+
+/* 02 — seven equally sized tabs; inline SVG already supports color through currentColor */
+.shell>#nav,body:has(#notes.active) #nav { display:grid !important; grid-template-columns:repeat(7,minmax(0,1fr)) !important; gap:var(--app-nav-gap) !important; margin:0 0 8px !important; padding:8px 0 !important; overflow:visible; }
+#nav button { height:42px !important; min-height:42px !important; max-height:42px !important; }
+#nav .ico { width:17px !important; height:17px !important; flex-basis:17px !important; }
+/* 03 — filters */
+#practice .v11-filters .controls { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#practice #startPracticeBtn { min-width:144px; }
+/* 04 — mobile exam exit is only used when global navigation is hidden */
+.mobile-exam-exit { display:none; }
+/* 05 — desktop: maintain fixed header / independent question and map scroll areas */
+@media(min-width:781px) {
+  :root { --quiz-sidebar:clamp(230px,20vw,300px); --quiz-pad:18px; --quiz-gap:12px; }
+  body:has(.view.active .quiz-layout) .mast { margin-bottom:0 !important; }
+  .quiz-layout .question-scroll { padding-top:12px !important; }
+  .quiz-layout .quiz-question-head { min-height:46px; padding-block:6px; }
+  .quiz-layout .qtext { margin:8px 0 12px; }
+  .quiz-layout .opt { min-height:42px; }
+}
+/* 06 — phone/tablet: seven tabs in a compact 4 + 3 grid outside quizzes */
+@media(max-width:780px) {
+  :root { --app-gutter:10px; --app-nav-gap:4px; --app-footer-size:10px; }
+  body .shell,body:has(#notes.active) .shell,body:has(#practice.active .practice-workspace) .shell { padding-top: max(8px,env(safe-area-inset-top)) !important; }
+  
+  .brand-logo { width:40px;height:40px;flex-basis:40px; }
+  .brand-fallback { font-size:13px; }
+  .mast h1 { font-size:18px !important; line-height:1.22; }
+  .mast .eyebrow { font-size:9px !important; letter-spacing:.6px; }
+  .mast .small { font-size:10px !important; line-height:1.25; }
+  .mast #theme { width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important; }
+  .shell>#nav,body:has(#notes.active) #nav { grid-template-columns:repeat(4,minmax(0,1fr)) !important; padding:6px 0 !important; margin-bottom:5px !important; }
+  #nav button { flex-direction:row !important; height:36px !important; min-height:36px !important; max-height:36px !important; font-size:11px !important; gap:4px !important; }
+  #nav .ico { width:14px !important; height:14px !important; flex-basis:14px !important; }
+  #practice .v11-filters .controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #practice .v11-filters .controls label:last-child { grid-column:1/-1; }
+  #practice #startPracticeBtn { flex:1 1 100%; }
+  /* Focus mode: only question controls, no global header/footer/nav. */
+  body:has(#practice.active .practice-workspace .quiz-layout) .shell>.mast,
+  body:has(.view.active .quiz-layout) .shell>.mast,
+  body:has(.view.active .quiz-layout) .shell>#nav { display:none !important; }
+  body:has(.view.active .quiz-layout) .shell { padding: max(5px,env(safe-area-inset-top)) 7px max(5px,env(safe-area-inset-bottom)) !important; }
+  .practice-workspace .quiz-toolbar { grid-template-columns:minmax(0,1fr) auto !important; gap:4px 6px !important; margin-bottom:2px !important; }
+  .quiz-toolbar .quiz-back { min-height:31px !important; height:31px !important; padding:3px 7px !important; }
+  .quiz-toolbar .quiz-run-info { grid-row:2; display:flex !important; flex-wrap:wrap; gap:2px 8px !important; }
+  .practice-workspace .quiz-run-info h2 { font-size:12px !important; line-height:1.25; margin:0 !important; }
+  .quiz-run-stats { font-size:11px !important; }
+  .quiz-toolbar .dash-controls label { display:inline !important; font-size:11px !important; }
+  .practice-workspace .top-progress { margin:3px 0 5px !important; }
+  .quiz-layout .quiz-question-head { min-height:41px; padding:5px 10px !important; gap:4px; }
+  .quiz-layout .question-scroll { padding:10px !important; }
+  .quiz-layout .question-source { font-size:10px; line-height:1.3; }
+  .quiz-layout .qtext { font-size:16px !important; line-height:1.43 !important; margin:7px 0 11px !important; }
+  .quiz-layout .opts { gap:6px !important; }
+  .quiz-layout .opt { font-size:14px !important; min-height:42px !important; padding:8px 9px !important; line-height:1.42 !important; }
+  .quiz-layout .question-footer { padding:6px 8px !important; }
+  .quiz-layout .question-nav>button { min-height:40px !important; height:40px !important; }
+  .quiz-layout .mark-btn { height:31px;min-height:31px;padding:4px 7px; }
+  .quiz-layout .quiz-map-toggle { min-height:31px;height:31px; }
+  .quiz-layout .mobile-exam-exit { display:inline-flex; align-items:center; justify-content:center; padding:4px; min-height:32px; width:30px; }
+  .quiz-layout .quiz-mobile-clock { font-size:13px; }
+  .quiz-layout .exam-question-card .quiz-question-head { justify-content:flex-start; }
+  .quiz-layout .exam-question-card .quiz-head-actions { margin-left:auto; }
+  .quiz-layout .exam-question-card .quiz-question-head .tag { font-size:11px; padding:3px 5px; }
+
+}
+@media(max-width:360px) { #nav button { font-size:10px !important; } .mast h1 {font-size:16px !important;} .quiz-layout .mark-btn {font-size:10px;} .quiz-layout .exam-question-card .quiz-question-head .tag {font-size:10px;} }
+
+</style>
+
+<style id="layout-polish">
+/* ===============================================================
+   FINAL LAYOUT — EDIT HERE: 1. theme + font, 2. alignment + footer,
+   3. brand, 4. quiz spacing, 5. fullscreen, 6. mobile / print.
+   =============================================================== */
+/* 1. Theme and typography: one font; sans-serif only as offline fallback. */
+:root {
+  --study-font: "Google Sans", sans-serif;
+  --bg:#f3f7fc; --paper:#fff; --text:#192b43; --sub:#50627a;
+  --line:#dce5f0; --accent:#3265cb; --pale:#e8f1ff;
+  --ok:#13764d; --good:#e6f8ef; --bad:#b73e55; --badbg:#ffedf1;
+  --warn:#946000; --warnbg:#fff5d9;
+  --scroll-track:transparent; --scroll-thumb:#bacbe1;
+  --primary-fill:#3265cb; --primary-hover:#2856b6;
+  --app-scroll-size:0px; --quiz-inset:18px; --quiz-gap:12px;
+  --quiz-pad:var(--quiz-inset); --brand-size:80px;
+  --shadow:none;
+}
+html[data-dark] {
+  --bg:#151e2d; --paper:#202b3d; --text:#e4edf9; --sub:#aebdd2;
+  --line:#394960; --accent:#a5c5ff; --pale:#2b405f;
+  --ok:#a0dfbb; --good:#233d33; --bad:#ffb0bd; --badbg:#452d39;
+  --warn:#f1d087; --warnbg:#443a28;
+  --scroll-track:transparent; --scroll-thumb:#536982;
+  --primary-fill:#3f69b6; --primary-hover:#4d79c7;
+}
+html,body,body *,body *::before,body *::after,math,math * {
+  font-family:var(--study-font) !important;
+}
+button.primary,html[data-dark] button.primary,.hero button.primary,html[data-dark] .hero button.primary {
+  background:var(--primary-fill) !important; border-color:var(--primary-fill) !important; color:#fff !important;
+}
+button.primary:hover:not(:disabled),.hero button.primary:hover:not(:disabled) {background:var(--primary-hover) !important; border-color:var(--primary-hover) !important;}
+/* Explicit nav colors (also avoid a flash of white when switching themes). */
+#nav button {background:var(--paper) !important; color:var(--text) !important; border-color:var(--line) !important; transition:none !important;}
+#nav button.active {background:var(--pale) !important; color:var(--accent) !important; border-color:var(--accent) !important;}
+#nav button:not(.active):hover {background:var(--pale) !important; border-color:var(--accent) !important;}
+/* 2. Scrollbar occupies the OUTER gutter; content edges align with navigation.
+   JS measures the browser's actual scrollbar width (including overlay = 0). */
+.shell>.view.active:not(:has(.quiz-layout)):not(#notes),#notes.view.active {
+  width:calc(100% + var(--app-scroll-size)); max-width:none !important;
+  padding:2px 0 12px !important; margin:0 !important;
+  scrollbar-gutter:stable; scrollbar-width:thin;
+}
+#notes.view.active {overflow:hidden !important; scrollbar-gutter:auto; padding-bottom:0 !important;}
+#notes.active .study {width:100%; max-width:none;}
+#notes .notes-pane {padding:0 0 12px !important; scrollbar-gutter:stable; scrollbar-width:thin;}
+.shell>.view.active:has(.quiz-layout) {width:100%; padding:0 !important; margin:0 !important;}
+.app-scroll-probe {position:absolute; visibility:hidden; width:100px; height:100px; overflow-y:scroll; scrollbar-width:thin; scrollbar-gutter:stable;}
+.app-scroll-probe::-webkit-scrollbar {width:7px;}
+.site-credit {display:block; position:static; margin:18px 0 0; padding:12px 0 4px; border-top:1px solid var(--line); text-align:center; font-size:12px; line-height:1.5; color:var(--sub);}
+.site-credit strong {font-weight:600;}
+#exam.view.active:not(:has(.quiz-layout)) {display:flex;flex-direction:column;}
+#exam.view.active:not(:has(.quiz-layout)) > :not(.site-credit) {flex-shrink:0;}
+#exam.view.active:not(:has(.quiz-layout)) > .site-credit {margin-top:auto; padding-top:14px;}
+.view:has(.quiz-layout)>.site-credit {display:none !important;}
+/* 3. Logo spans all three header lines. */
+.brand-logo {width:var(--brand-size);height:var(--brand-size);flex:0 0 var(--brand-size);}
+.brand-lockup {gap:14px;align-items:center;}
+.brand-copy {display:flex;flex-direction:column;justify-content:space-between;min-height:var(--brand-size);padding:0;}
+.mast .brand-copy .eyebrow {line-height:1.25;}
+.mast .brand-copy h1 {line-height:1.2;margin:2px 0 !important;}
+.mast .brand-copy .small {line-height:1.35;margin:0 !important;}
+/* 4. Same inset on question header, body, footer and map. */
+#practice .quiz-layout .question-scroll,#examMount .quiz-layout .question-scroll {
+  scrollbar-gutter:stable; padding:var(--quiz-inset) max(0px,calc(var(--quiz-inset) - var(--app-scroll-size))) var(--quiz-inset) var(--quiz-inset) !important;
+}
+.quiz-layout .quiz-question-head,.quiz-layout .question-footer {padding:10px var(--quiz-inset) !important;}
+#practice.working .quiz-layout .quiz-side,#examMount .quiz-layout .quiz-side {padding:var(--quiz-inset) !important; gap:10px !important;}
+.quiz-layout .quiz-side .palette {padding:2px 0 2px 2px; scrollbar-gutter:stable;}
+.quiz-layout .quiz-side .palette button {border-radius:7px !important;}
+.quiz-layout .question-nav>button {height:38px;min-height:38px;}
+.quiz-layout .quiz-side .finish-btn {min-height:38px;}
+.quiz-layout .qtext {margin-top:0 !important;}
+.quiz-layout .question-source + .qtext {margin-top:8px !important;}
+/* 5. Fullscreen only on desktop; Esc does not submit the exam. */
+.exam-fullscreen-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;height:32px;padding:4px 9px;font-size:12px;font-weight:500;}
+.exam-fullscreen-btn svg {width:16px;height:16px;flex:none;}
+#fullscreenNotice {font-size:12px;color:var(--sub);margin:6px 0 0;}
+@media(min-width:781px) {
+  body.exam-focus .shell {max-width:var(--app-max) !important; padding:16px var(--app-gutter) !important;}
+  body.exam-focus .shell>.mast,body.exam-focus .shell>#nav {display:none !important;}
+  body.exam-focus #exam.view.active {padding:0 !important;}
+}
+/* 6. Mobile: preserve compact question focus, touch targets and safe areas. */
+@media(max-width:780px) {
+  :root {--brand-size:53px;--quiz-inset:11px;--quiz-gap:8px;}
+  .brand-lockup {gap:8px;}
+  .brand-copy {min-height:var(--brand-size);}
+  .exam-fullscreen-btn {display:none !important;}
+  .quiz-layout .quiz-question-head,.quiz-layout .question-footer {padding:7px var(--quiz-inset) !important;}
+  #practice.working .quiz-layout .quiz-side,#examMount .quiz-layout .quiz-side {padding:12px !important;gap:7px !important;}
+  .quiz-layout .question-nav>button {height:40px;min-height:40px;}
+  .site-credit {font-size:11px;margin-top:12px;}
+}
+@media print { .site-credit,.exam-fullscreen-btn {display:none !important;} .shell>.view.active,#notes.view.active {width:100% !important;} }
+</style>
+<style id="quiz-ui-dialogs">
+/* ===============================================================
+   QUIZ UI & DIALOGS — 01. Shared answer cards 02. Modal 03. Overview
+   Edit the tokens below to adjust both light and dark themes.
+   =============================================================== */
+:root {
+  --answer-height:42px; --answer-gap:8px; --answer-font:14px;
+  --answer-letter:26px; --answer-radius:8px;
+  --answer-chip: #f1f5fa; --dialog-backdrop: rgba(20,38,65,.36);
+  --dialog-width:440px;
+}
+html[data-dark] {--answer-chip:#2c384d; --dialog-backdrop:rgba(5,10,19,.66);}
+/* 01. Exactly the same answer layout in practice and exam. */
+#practiceMount .quiz-layout .opts,#examMount .quiz-layout .opts {gap:var(--answer-gap)!important;}
+#practiceMount .quiz-layout .opt,#examMount .quiz-layout .opt {
+  display:flex;align-items:center;gap:12px!important;width:100%;min-width:0;
+  min-height:var(--answer-height)!important;padding:8px 11px!important;
+  font-size:var(--answer-font)!important;font-weight:400;line-height:1.45!important;
+  border:1px solid var(--line)!important;border-radius:var(--answer-radius)!important;
+  background:var(--paper);color:var(--text);text-align:left;box-shadow:none!important;
+}
+#practiceMount .quiz-layout .opt .letter,#examMount .quiz-layout .opt .letter {
+  width:var(--answer-letter);min-width:var(--answer-letter);height:var(--answer-letter);flex:0 0 var(--answer-letter);
+  display:grid;place-items:center;padding:0;border:0!important;border-radius:5px;
+  background:var(--answer-chip);color:var(--sub);font-size:12px!important;font-weight:700;line-height:1;
+}
+#practiceMount .quiz-layout .opt:hover:not(:disabled),#examMount .quiz-layout .opt:hover:not(:disabled),
+#practiceMount .quiz-layout .opt.selected,#examMount .quiz-layout .opt.selected {background:var(--pale);border-color:var(--accent)!important;}
+#practiceMount .quiz-layout .opt.selected .letter,#examMount .quiz-layout .opt.selected .letter {background:var(--primary-fill);color:white;}
+#practiceMount .quiz-layout .opt:disabled {opacity:1;cursor:default;}
+#practiceMount .quiz-layout .opt.correct {background:var(--good);border-color:var(--ok)!important;color:var(--ok);font-weight:600;}
+#practiceMount .quiz-layout .opt.wrong {background:var(--badbg);border-color:var(--bad)!important;color:var(--bad);}
+#practiceMount .quiz-layout .opt.correct .letter {background:#168456;color:white;}
+#practiceMount .quiz-layout .opt.wrong .letter {background:#c44b4b;color:white;}
+#practiceMount .quiz-layout .opt-symbol {margin-left:auto;flex:none;}
+/* 02. Themed dialog: native top layer, custom UI, not a browser confirm popup. */
+#appDialog {width:min(var(--dialog-width),calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text);box-shadow:none;}
+#appDialog::backdrop {background:var(--dialog-backdrop);}
+#appDialog .dialog-content {padding:22px;display:grid;gap:12px;}
+#appDialog .dialog-heading {display:flex;align-items:center;gap:11px;}
+#appDialog .dialog-icon {display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:8px;background:var(--pale);color:var(--accent);}
+#appDialog[data-kind="danger"] .dialog-icon {background:var(--badbg);color:var(--bad);}
+#appDialog .dialog-icon svg {width:22px;height:22px;}
+#appDialog h2 {font-size:19px;line-height:1.3;margin:0;font-weight:700;}
+#appDialog p {font-size:14px;line-height:1.65;color:var(--sub);margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
+#appDialog .dialog-actions {display:flex;justify-content:flex-end;gap:8px;margin-top:5px;}
+#appDialog .dialog-actions button {min-height:39px;min-width:92px;padding:8px 13px;font-size:14px;font-weight:600;}
+#appDialog[data-kind="danger"] .dialog-accept {background:#b73e55!important;border-color:#b73e55!important;}
+#appDialog .dialog-actions button[hidden] {display:none!important;}
+/* 03. Tổng quan — không có đồng hồ trang chủ. */
+#home .v23-hero {display:block;grid-template-columns:1fr!important;padding:24px!important;}
+#home .hero-inner {display:block;width:100%;max-width:none;margin:0;text-align:left;}
+#home .hero-copy {min-width:0;}
+@media(max-width:780px) {
+ :root {--answer-height:44px;--answer-gap:6px;--answer-font:14px;--answer-letter:25px;}
+ #home .v23-hero {padding:16px!important;}
+ #appDialog .dialog-content {padding:18px;}
+ #appDialog .dialog-actions button {flex:1;min-height:44px;}
+}
+@media(max-width:400px) {
+ #home .hero-inner h2 {font-size:20px!important;}
+ #home .hero-inner .row {gap:6px;}
+}
+@media print {#appDialog {display:none!important;}}
+</style>
+<style id="shared-disclosure">
+/* ===== UI chung: biểu tượng đóng/mở (details + dropdown) =====
+   Cùng nét chevron m6 9 6 6 6-6, màu theo theme.
+   Sửa --disclosure-size / --disclosure-inset để thay đổi đồng loạt.
+   Giữ native details/summary để hỗ trợ bàn phím và trình đọc màn hình. */
+:root {
+  --disclosure-size: 16px;
+  --disclosure-inset: 12px;
+  --disclosure-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+details > summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  min-width: 0;
+  padding-inline-end: calc(var(--disclosure-size) + 2 * var(--disclosure-inset)) !important;
+  overflow-wrap: anywhere;
+}
+details > summary::marker { content: ''; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: var(--disclosure-inset);
+  top: 50%;
+  width: var(--disclosure-size);
+  height: var(--disclosure-size);
+  background-color: var(--accent);
+  -webkit-mask: var(--disclosure-icon) center / contain no-repeat;
+  mask: var(--disclosure-icon) center / contain no-repeat;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+details[open] > summary::after { transform: translateY(-50%) rotate(180deg); }
+details.card > summary { font-weight: 600; min-height: 28px; }
+details.card > summary, .recall > summary, .transfer-tools > summary {
+  --disclosure-inset: 2px;
+}
+.v21-trigger svg { width: var(--disclosure-size); height: var(--disclosure-size); }
+@media(max-width:600px) {
+  details > summary { --disclosure-inset: 9px; }
+  details.card > summary, .recall > summary, .transfer-tools > summary { --disclosure-inset: 2px; }
+  .outline-topic > summary .topic-title { min-width: 0; }
+}
+</style>
+
+</head><body><div class="shell"><header class="mast"><div class="brand-lockup"><div class="brand-logo"><img id="schoolLogo" src="./logo.png" alt="Logo UET" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>UET</span></div><div class="brand-copy"><div class="eyebrow">University of Engineering and Technology</div><h1>INT2213 - Computer Networking</h1><p class="small">Giáo trình Computer Networking A Top-Down Approach, 9th Edition</p></div></div><button id="theme" title="Đổi giao diện sáng/tối" aria-label="Bật giao diện tối">☾</button></header><nav id="nav"><button data-tab="home" class="active"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg>Tổng quan</button><button data-tab="notes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 6 3 3 4v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 1Z"/></svg>Lý thuyết</button><button data-tab="formula"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4H5l7 8-7 8h14"/></svg>Công thức</button><button data-tab="practice"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l1-5L17 3l4 4L9 19l-5 1Z"/></svg>Luyện tập</button><button data-tab="exam"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Thi thử</button><button data-tab="checklist"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 3-4M11 6h10m-18 6 2 2 3-4M11 12h10m-18 6 2 2 3-4M11 18h10"/></svg>Checklist</button><button data-tab="history"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/></svg>Tiến độ</button></nav>
 
 <!-- VIEW: TỔNG QUAN -->
-<section id="home" class="view active"><div class="hero v23-hero"><div><h2>Ôn tập Mạng máy tính</h2><p>Lý thuyết, công thức và luyện tập theo từng chương.</p><div class="row"><button class="primary" onclick="openExam('mid26')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Thi 50 câu / 45 phút</button><button onclick="go('practice')">Luyện tập</button></div></div><div class="hero-clock v23-clock"><div class="clock-dial" role="img" aria-label="45 phút, 50 câu"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53" pathLength="100" fill="none" stroke="var(--accent)" stroke-width="9" stroke-dasharray="83.333 100" stroke-linecap="round" transform="rotate(-90 60 60)"/></svg><div><strong>45:00</strong></div></div></div></div><div id="homeResume"></div><div id="homeStats" class="grid metrics"></div><div class="row between sectionhead"><h2>Bản đồ kiến thức</h2><button onclick="go('checklist')">Checklist chi tiết</button></div><div id="chapterGrid" class="chaptergrid"></div></section>
+<section id="home" class="view active"><div class="hero v23-hero"><div class="hero-inner"><div class="hero-copy"><h2>Ôn tập Mạng máy tính</h2><p>Lý thuyết, công thức và luyện tập theo từng chương.</p><div class="row"><button class="primary" onclick="openExam('mid26')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Thi 50 câu / 45 phút</button><button onclick="go('practice')">Luyện tập</button></div></div></div></div><div id="homeResume"></div><div id="homeStats" class="grid metrics"></div><div class="row between sectionhead"><h2>Bản đồ kiến thức</h2><button onclick="go('checklist')">Checklist chi tiết</button></div><div id="chapterGrid" class="chaptergrid"></div></section>
 
 <!-- VIEW: ĐỀ CƯƠNG -->
 <section id="notes" class="view"><div class="study"><aside class="toc card" id="toc"><h3>Chương</h3></aside><div class="notes-pane"><div class="card"><div class="row between"><h2 style="margin:0">Đề cương ôn tập</h2><button onclick="go('formula')">Công thức</button></div><p class="small">Mindmap, kiến thức trọng tâm, phương pháp giải và tự kiểm tra. P1: trọng tâm · P2: cần hiểu · P3: nhận biết.</p><input id="noteSearch" type="search" placeholder="Tra cứu đề cương: TCP, RTT, subnet, CRC…" style="width:100%"></div><div id="noteBody"></div></div></div></section>
@@ -8106,11 +8115,11 @@ html[data-dark] {
 <!-- VIEW: CÔNG THỨC -->
 <section id="formula" class="view"><div class="card"><h2>Công thức & kỹ thuật nhẩm nhanh</h2><p class="small">Đọc 10–15 phút trước mỗi lần thi thử. Kiểm tra đơn vị và giả thiết trước khi thế số.</p><div class="scroll" id="quickFormula"></div><div id="formulaBody"></div></div></section>
 
-<!-- VIEW: ÔN LUYỆN / ĐỀ CÁC NĂM -->
-<section id="practice" class="view"><div class="card practice-config"><div class="row between"><div class="v23-practice-title"><div class="eyebrow">NGÂN HÀNG CÂU HỎI</div><h2 id="practiceTitle">Ôn luyện theo chương</h2><p class="small">Chọn chương, thiết lập bộ lọc và luyện theo tiến độ của bạn.</p><span class="small" id="saveState" role="status"></span></div><div id="practiceOverall" class="v23-overall" aria-live="polite"></div></div><div id="practiceFilters" class="v11-filters"><div class="chapter-filter"><div class="row between chapter-filter-head"><label id="chapterFilterLabel">Chọn chương (có thể chọn nhiều)</label><div class="row chapter-presets"><button type="button" id="allChapters" onclick="setChapters('all')">Tất cả</button><button type="button" id="clearChapters" onclick="setChapters('')">Bỏ chọn</button></div></div><select id="pch" hidden aria-hidden="true" tabindex="-1"></select><div id="chapterChoices" class="chapter-choices" role="group" aria-labelledby="chapterFilterLabel"></div><div id="chapterSelectionText" class="small" aria-live="polite"></div></div><div class="controls"><label>Chủ đề<select id="ptopic"></select></label><label>Loại câu<select id="ptype"><option value="all">Tất cả</option><option value="mc">Trắc nghiệm</option><option value="num">Nhập số</option></select></label><label>Số lượng<select id="pcount"><option value="all">Toàn bộ</option><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><label>Nguồn<select id="psource"><option value="all">Tất cả</option><option value="M26_">Giữa kỳ chính thức 07/12/2026 (50 câu)</option><option value="MV26_">Biến thể giữa kỳ (50 câu)</option><option value="X27_">Luyện mở rộng theo đề mới và đề cũ (59 câu)</option><option value="M">Giữa kỳ + biến thể (100 câu)</option><option value="G">Đề thử gốc 20</option><option value="V">Biến thể từ đề thử 20 câu</option><option value="N">Câu bổ sung</option><option value="B">Biến thể test bank</option><option value="H">Tổng ôn tham khảo</option><option value="R">Chuyên đề Header, Port & Protocol</option><option value="Y2425_">Đề 1 – 2024–2025 (26 câu)</option><option value="Y2425B_">Đề 2 – 2425II_INT2213_5 (21 câu)</option><option value="Y2425">Cả hai đề 2024–2025 (47 câu)</option></select></label><label>Tìm từ khóa<input id="psearch" type="search" placeholder="VD: ACK, subnet"></label></div><div class="row"><label><input id="pwrong" type="checkbox"> Chỉ câu từng sai chưa sửa</label><label><input id="pmark" type="checkbox"> Chỉ câu đánh dấu</label><label><input id="pnew" type="checkbox"> Chưa luyện</label><button id="startPracticeBtn" class="primary" onclick="startPractice()">Bắt đầu luyện</button></div><p id="poolCount" class="small"></p></div><div id="practiceResume"></div><div class="row between picker-heading"><h3>Tiến độ từng chương</h3><span class="small">Tiến độ tích lũy · Bấm thẻ để tiếp tục hoặc xem kết quả</span></div><div id="chapterPicker" class="chapter-picker"></div><p class="small auto-info">Chọn đáp án để chấm ngay. Nhập số tự chấm sau 2 giây ngừng gõ hoặc Enter. Bật tự chuyển câu nếu muốn luyện phản xạ.</p></div><div id="practiceMount"></div></section>
+<!-- VIEW: LUYỆN TẬP / ĐỀ CÁC NĂM -->
+<section id="practice" class="view"><div class="card practice-config"><div class="row between"><div class="v23-practice-title"><div class="eyebrow">NGÂN HÀNG CÂU HỎI</div><h2 id="practiceTitle">Luyện tập theo chương</h2><p class="small">Chọn chương, thiết lập bộ lọc và luyện theo tiến độ của bạn.</p><span class="small" id="saveState" role="status"></span></div><div id="practiceOverall" class="v23-overall" aria-live="polite"></div></div><div id="practiceFilters" class="v11-filters"><div class="chapter-filter"><div class="row between chapter-filter-head"><label id="chapterFilterLabel">Chọn chương (có thể chọn nhiều)</label><div class="row chapter-presets"><button type="button" id="allChapters" onclick="setChapters('all')">Tất cả</button><button type="button" id="clearChapters" onclick="setChapters('')">Bỏ chọn</button></div></div><select id="pch" hidden aria-hidden="true" tabindex="-1"></select><div id="chapterChoices" class="chapter-choices" role="group" aria-labelledby="chapterFilterLabel"></div><div id="chapterSelectionText" class="small" aria-live="polite"></div></div><div class="controls"><label>Chủ đề<select id="ptopic"></select></label><label>Loại câu<select id="ptype"><option value="all">Tất cả</option><option value="mc">Trắc nghiệm</option><option value="num">Nhập số</option></select></label><label>Số lượng<select id="pcount"><option value="all">Toàn bộ</option><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><label>Nguồn<select id="psource"><option value="all">Tất cả</option><option value="M26_">Giữa kỳ chính thức 07/12/2026 (50 câu)</option><option value="MV26_">Biến thể giữa kỳ (50 câu)</option><option value="X27_">Luyện mở rộng theo đề mới và đề cũ (59 câu)</option><option value="M">Giữa kỳ + biến thể (100 câu)</option><option value="G">Đề thử gốc 20</option><option value="V">Biến thể từ đề thử 20 câu</option><option value="N">Câu bổ sung</option><option value="B">Test bank · Đề các năm</option><option value="H">Tổng ôn tham khảo</option><option value="R">Chuyên đề Header, Port & Protocol</option><option value="Y2425_">Đề 1 – 2024–2025 (26 câu)</option><option value="Y2425B_">Đề 2 – 2425II_INT2213_5 (21 câu)</option><option value="Y2425">Cả hai đề 2024–2025 (47 câu)</option></select></label><label>Tìm từ khóa<input id="psearch" type="search" placeholder="VD: ACK, subnet"></label></div><div class="row"><label><input id="pwrong" type="checkbox"> Chỉ câu từng sai chưa sửa</label><label><input id="pmark" type="checkbox"> Chỉ câu đánh dấu</label><label><input id="pnew" type="checkbox"> Chưa luyện</label><button id="startPracticeBtn" class="primary" onclick="startPractice()">Bắt đầu làm</button></div><p id="poolCount" class="small"></p></div><div id="practiceResume"></div><div class="row between picker-heading"><h3>Tiến độ từng chương</h3><span class="small">Tiến độ tích lũy · Bấm thẻ để tiếp tục hoặc xem kết quả</span></div><div id="chapterPicker" class="chapter-picker"></div><p class="small auto-info">Chọn đáp án để chấm ngay. Nhập số tự chấm sau 2 giây ngừng gõ hoặc Enter. Bật tự chuyển câu nếu muốn luyện phản xạ.</p></div><div id="practiceMount"></div></section>
 
 <!-- VIEW: THI THỬ -->
-<section id="exam" class="view"><div class="card" id="examSetup"><h2>Phòng thi thử</h2><p>Không hiển thị đáp án, gợi ý hoặc lời giải trước khi nộp. Hết giờ tự động nộp. Có thể đổi đáp án, đánh dấu và chuyển câu tùy ý.</p><div class="controls"><label>Chọn đề<select id="examMode"><option value="mid26" selected>Giữa kỳ chính thức 07/12/2026 – 50 câu</option><option value="1">Đề phát triển 01 – 50 câu</option><option value="2">Đề phát triển 02 – 50 câu</option><option value="3">Đề phát triển 03 – 50 câu</option><option value="random">Đề ngẫu nhiên cân bằng – 50 câu</option><option value="bank">Đề các năm – 50 câu ngẫu nhiên</option><option value="original">Đề gốc – 20 câu</option><option value="mid26variant">Đề phát triển từ giữa kỳ – 50 câu</option><option value="mid26mix">Mô phỏng giữa kỳ – 50 câu trộn</option></select></label><label>Thời lượng<select id="examTime"><option value="25">25 phút</option><option value="30">30 phút</option><option value="45" selected>45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option></select></label></div><div class="row"><button class="primary" onclick="startExam()">Vào phòng thi</button><button id="resumeBtn" class="hidden" onclick="resumeExam()">Tiếp tục đề đang làm</button></div><p class="small">Đề giữa kỳ chính thức giữ thứ tự 1–50 và phương án gốc còn đọc được; đề phát triển có 50 câu mới cùng ma trận. Mô phỏng giữa kỳ chọn ngẫu nhiên một câu trong mỗi cặp gốc/biến thể. Các đề cũ giữ cấu trúc riêng. Chọn thời lượng phù hợp với mục tiêu luyện tập.</p></div><div id="examMount"></div></section>
+<section id="exam" class="view"><div class="card" id="examSetup"><h2>Phòng thi thử</h2><p>Không hiển thị đáp án, gợi ý hoặc lời giải trước khi nộp. Hết giờ tự động nộp. Có thể đổi đáp án, đánh dấu và chuyển câu tùy ý.</p><div class="controls"><label>Chọn đề<select id="examMode"><option value="mid26" selected>Giữa kỳ chính thức 07/12/2026 – 50 câu</option><option value="1">Đề phát triển 01 – 50 câu</option><option value="2">Đề phát triển 02 – 50 câu</option><option value="3">Đề phát triển 03 – 50 câu</option><option value="random">Đề ngẫu nhiên cân bằng – 50 câu</option><option value="bank">Đề các năm – 50 câu ngẫu nhiên</option><option value="original">Đề gốc – 20 câu</option><option value="mid26variant">Đề phát triển từ giữa kỳ – 50 câu</option><option value="mid26mix">Mô phỏng giữa kỳ – 50 câu trộn</option></select></label><label>Thời lượng<select id="examTime"><option value="25">25 phút</option><option value="30">30 phút</option><option value="45" selected>45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option></select></label></div><div class="row"><button class="primary" onclick="enterExamFullscreen(false)">Vào phòng thi</button><button id="resumeBtn" class="hidden" onclick="enterExamFullscreen(true)">Tiếp tục đề đang làm</button></div><p class="small">Đề giữa kỳ chính thức giữ thứ tự 1–50 và phương án gốc còn đọc được; đề phát triển có 50 câu mới cùng ma trận. Mô phỏng giữa kỳ chọn ngẫu nhiên một câu trong mỗi cặp gốc/biến thể. Các đề cũ giữ cấu trúc riêng. Chọn thời lượng phù hợp với mục tiêu luyện tập.</p></div><div id="examMount"></div></section>
 
 
 
@@ -8118,8 +8127,9 @@ html[data-dark] {
 <section id="checklist" class="view"><div class="card"><h2>Checklist năng lực</h2><p class="small">Đánh dấu khi giải được không cần tài liệu, mục tiêu 90% cho nhóm trọng tâm.</p><div id="checkProgress"></div></div><div id="checkBody" class="chaptergrid"></div></section>
 
 <!-- VIEW: THỐNG KÊ -->
-<section id="history" class="view"><div class="card"><div class="row between"><h2>Kết quả ôn tập</h2></div><div id="historyBody"></div><div class="row"><button onclick="go('practice');setChapters('all');retryScopeWrong('all')">Luyện lại câu sai</button><button onclick="go('practice');$('pch').value='all';topics();$('pmark').checked=true;startPractice()">Luyện câu đánh dấu</button><button class="danger" onclick="resetAll()">Xóa dữ liệu ôn tập</button></div><p class="small">Lưu cục bộ bằng localStorage của trình duyệt. Nếu trình duyệt chặn lưu file local, dữ liệu chỉ tồn tại trong phiên hiện tại. Không gửi dữ liệu lên mạng.</p><details class="transfer-tools"><summary>Chuyển tiến độ từ phiên bản cũ (tùy chọn)</summary><p class="small">Chỉ cần dùng nếu trình duyệt không tự nhận dữ liệu phiên bản trước.</p><div class="row"><button onclick="exportStats()">Sao lưu tiến độ</button><button onclick="$('importProgress').click()">Khôi phục bản sao</button></div></details></div></section><footer>Hệ thống ôn luyện</footer></div>
-<script>
+<section id="history" class="view"><div class="card"><div class="row between"><h2>Kết quả ôn tập</h2></div><div id="historyBody"></div><div class="row"><button onclick="go('practice');setChapters('all');retryScopeWrong('all')">Luyện lại câu sai</button><button onclick="go('practice');$('pch').value='all';topics();$('pmark').checked=true;startPractice()">Luyện câu đánh dấu</button><button class="danger" onclick="resetAll()">Xóa dữ liệu ôn tập</button></div><p class="small">Lưu cục bộ bằng localStorage của trình duyệt. Nếu trình duyệt chặn lưu file local, dữ liệu chỉ tồn tại trong phiên hiện tại. Không gửi dữ liệu lên mạng.</p><details class="transfer-tools"><summary>Chuyển tiến độ từ phiên bản cũ (tùy chọn)</summary><p class="small">Chỉ cần dùng nếu trình duyệt không tự nhận dữ liệu phiên bản trước.</p><div class="row"><button onclick="exportStats()">Sao lưu tiến độ</button><button onclick="$('importProgress').click()">Khôi phục bản sao</button></div></details></div></section></div>
+<!-- DATA: question bank, theory, formula content. -->
+<script id="study-data">
 // === DATA: DATA ===
 const DATA={
   "Q": [
@@ -26787,7 +26797,108 @@ const V14_INLINE={
 };
 
 </script>
-<script>const v14Keys = Object.keys(V14_INLINE).sort((a, b) => b.length - a.length);
+<!-- APPLICATION: navigation, storage, practice, exam and statistics. -->
+
+
+<!-- DIALOG MARKUP: shared by practice, exams and settings -->
+<dialog id="appDialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+ <form method="dialog" class="dialog-content">
+  <div class="dialog-heading"><span class="dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><h2 id="appDialogTitle">Thông báo</h2></div>
+  <p id="appDialogMessage"></p>
+  <div class="dialog-actions"><button type="submit" value="cancel" class="dialog-cancel" autofocus>Hủy</button><button type="submit" value="accept" class="primary dialog-accept">Đồng ý</button></div>
+ </form>
+</dialog>
+<script id="dialog-service">
+/* === UI DIALOG SERVICE: central messages, buttons, and keyboard behavior === */
+let pendingAppDialog = null;
+function openAppDialog(message, options = {}) {
+  if (pendingAppDialog) return Promise.resolve(false);
+  const dialog = document.getElementById('appDialog');
+  const {title='Thông báo', accept='Đồng ý', cancel='Hủy', kind='info', notice=false} = options;
+  dialog.dataset.kind = kind;
+  dialog.querySelector('#appDialogTitle').textContent = title;
+  dialog.querySelector('#appDialogMessage').textContent = String(message);
+  dialog.querySelector('.dialog-accept').textContent = accept;
+  const cancelButton = dialog.querySelector('.dialog-cancel');
+  cancelButton.textContent = cancel; cancelButton.hidden = notice;
+  return new Promise(resolve => {
+    pendingAppDialog = {resolve, notice, exam:typeof exam !== 'undefined' && exam && !exam.done && tab==='exam' ? exam : null};
+    dialog.returnValue = '';
+    dialog.showModal();
+    (notice ? dialog.querySelector('.dialog-accept') : cancelButton).focus();
+  });
+}
+function uiConfirm(message, options={}) {return openAppDialog(message,{title:'Xác nhận',...options});}
+function uiAlert(message, options={}) {return openAppDialog(message,{title:'Thông báo',accept:'Đóng',notice:true,...options});}
+function dismissAppDialog() {const d=document.getElementById('appDialog');if(d.open)d.close('cancel');}
+(function setupAppDialog(){
+  const d=document.getElementById('appDialog');
+  d.addEventListener('close',()=>{const request=pendingAppDialog;pendingAppDialog=null;if(request)request.resolve(d.returnValue==='accept');});
+  d.addEventListener('cancel',e=>{e.preventDefault();d.close('cancel');});
+  // Block app-wide shortcuts while dialog is open, while preserving native button keyboard actions.
+  d.addEventListener('keydown',e=>e.stopPropagation());
+})();
+</script>
+<script id="layout-behavior">
+/* Layout utilities only. No changes to question data or localStorage keys. */
+(() => {
+  // Each ordinary page owns its footer, including the right-hand outline pane.
+  for (const view of document.querySelectorAll('.shell > .view')) {
+    const host = view.id === 'notes' ? view.querySelector('.notes-pane') : view;
+    const footer = document.createElement('footer');
+    footer.className = 'site-credit';
+    footer.innerHTML = 'Phát triển bởi <strong>Nguyễn Tiến Đạt</strong>';
+    host?.append(footer);
+  }
+  function measureScrollbar() {
+    const probe = document.createElement('div'); probe.className = 'app-scroll-probe';
+    document.body.append(probe);
+    const width = probe.offsetWidth - probe.clientWidth;
+    probe.remove();
+    document.documentElement.style.setProperty('--app-scroll-size',width+'px');
+  }
+  measureScrollbar(); window.addEventListener('resize',measureScrollbar);
+})();
+/* Fullscreen must be requested from a user gesture. Desktop only. */
+const examDesktop = () => matchMedia('(min-width: 781px)').matches;
+const examInProgress = () => Boolean(document.querySelector('#exam.active .quiz-layout'));
+function examFullscreenButton() {
+  const full = Boolean(document.fullscreenElement);
+  return `<button type="button" class="exam-fullscreen-btn" onclick="toggleExamFullscreen()" title="${full?'Thoát toàn màn hình':'Toàn màn hình'}" aria-label="${full?'Thoát toàn màn hình':'Toàn màn hình'}" aria-pressed="${full}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${full?'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'}"/></svg><span>${full?'Thu nhỏ':'Toàn màn hình'}</span></button>`;
+}
+function syncExamFullscreen() {
+  document.body.classList.toggle('exam-focus',Boolean(document.fullscreenElement && examInProgress()));
+  const button = document.querySelector('.exam-fullscreen-btn');
+  if (button) {const wrap=document.createElement('div');wrap.innerHTML=examFullscreenButton();button.replaceWith(wrap.firstElementChild);}
+}
+function requestExamFullscreen() {
+  if (!examDesktop() || !examInProgress() || document.fullscreenElement) return;
+  if (!document.documentElement.requestFullscreen) return;
+  try { document.documentElement.requestFullscreen().then(()=>{ if(!examInProgress() && document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }).catch(()=>{}); } catch(e) {}
+}
+async function enterExamFullscreen(resume) {
+  const before = exam;
+  const wasRunning = examInProgress();
+  if(resume) resumeExam(); else await startExam();
+  if(examInProgress() && (resume || exam!==before || !wasRunning)) requestExamFullscreen();
+}
+function toggleExamFullscreen() {
+  if(document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+  else requestExamFullscreen();
+}
+document.addEventListener('fullscreenchange',syncExamFullscreen);
+// When submitting or navigating away, leave only fullscreen initiated for the exam.
+new MutationObserver(()=>{
+  if(!examInProgress() && document.body.classList.contains('exam-focus')) {
+    document.body.classList.remove('exam-focus');
+    if(document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+  }
+}).observe(document.querySelector('.shell'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+</script>
+
+<script id="study-app">function renderAnswerOptions(q, it, graded = false) { return it.order.map((orig, i) => { let css = graded ? (orig === q.answer ? 'correct' : orig === it.a ? 'wrong' : '') : orig === it.a ? 'selected' : ''; return `<button class="opt ${css}" ${graded ? 'disabled' : ''} type="button" aria-pressed="${orig === it.a}" onclick="pick(${orig})"><span class="letter">${'ABCD'[i] || i + 1}</span><span class="option-text">${richMath(q.options[orig])}</span>${graded && orig === q.answer ? '<span class="opt-symbol">✓</span>' : graded && orig === it.a ? '<span class="opt-symbol">×</span>' : ''}</button>`; }).join(''); }
+
+const v14Keys = Object.keys(V14_INLINE).sort((a, b) => b.length - a.length);
 const v14Pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + v14Keys.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
 function richMath(value) { let text = String(value ?? ''), out = '', pos = 0; for (const m of text.matchAll(v14Pattern)) {
     out += mathTokens(text.slice(pos, m.index)) + V14_INLINE[m[0]];
@@ -26879,7 +26990,7 @@ const skills = [['Protocol, PDU và thiết bị', 'Access network: DSL/HFC/FTTH
 store.master = store.master || {};
 function openExam(m) { go('exam'); if (exam && !exam.done) {
     return;
-} $('examMode').value = m; $('examTime').value = '45'; $('examMode').onchange(); startExam(); }
+} $('examMode').value = m; $('examTime').value = '45'; $('examMode').onchange(); enterExamFullscreen(false); }
 function openPractice(ch, src = 'all', typ = 'all', n = 20) { go('practice'); $('pch').value = ch; topics(); $('ptype').value = typ; $('psource').value = src; $('pcount').value = String(n); $('psearch').value = ''; ['pwrong', 'pmark', 'pnew'].forEach(x => $(x).checked = false); countPool(); startPractice(true); }
 function openNote(c) { noteCh = c; $('noteSearch').value = ''; go('notes'); notesRender(); document.querySelector('.notes-pane').scrollTop = 0; }
 function renderHome() { let seen = Object.keys(store.seen).filter(id => IDS[id]).length; $('homeStats').innerHTML = [[Q.length, 'Câu trong ngân hàng'], [Q.filter(q => q.type === 'num').length, 'Câu nhập đáp số'], [Q.filter(q => q.source.startsWith('Test bank')).length, 'Câu biên soạn từ đề cũ'], [seen, 'Câu đã luyện']].map(([v, l]) => `<div class="stat"><b>${v}</b><span class="small">${l}</span></div>`).join(''); $('chapterGrid').innerHTML = skills.map((a, i) => { let z = Q.filter(q => q.ch === i + 1); return `<div class="card map-card" data-ch="${i + 1}"><div class="label">CHAPTER ${i + 1} · ${[1, 2, 3, 4, 5, 6].includes(i + 1) ? 'CORE' : ''}</div><h3><span class="chapter-icon">${CHIC[i + 1]}</span>${E(CH[i + 1])}</h3><p class="small map-description">${a.map(E).join(' · ')}</p><div class="map-footer"><p class="map-count"><b>${z.length}</b> câu · ${z.filter(q => q.type === 'num').length} nhập số</p><div class="chapter-progress"><div class="row between small"><span>Đã làm ${modeTally(z, 'all').done}/${z.length}</span><b>${Math.round(100 * modeTally(z, 'all').done / z.length)}%</b></div>${statusBar(modeTally(z, 'all'))}${statsLine(modeTally(z, 'all'))}</div><div class="map-actions"><button onclick="openNote(${i + 1})">Lý thuyết</button><button onclick="openPractice('${i + 1}','all','all','all')">Luyện tập</button></div></div></div>`; }).join(''); }
@@ -26934,7 +27045,7 @@ function balanced(random = true, k = 0) { let qs = []; const totals = [7, 10, 12
 $('examMode').onchange = () => { };
 const EXAM_MINUTES = [25, 30, 45, 60, 90];
 function selectedExamMinutes() { const m = Number($('examTime').value); return EXAM_MINUTES.includes(m) ? m : 45; }
-function startExam() { if ((exam && !exam.done || store.exam) && !confirm('Bỏ đề thi đang làm và bắt đầu đề mới?'))
+async function startExam() { if ((exam && !exam.done || store.exam) && !await uiConfirm('Đề thi đang làm sẽ được thay thế. Bạn có muốn bắt đầu đề mới?', {title:'Bắt đầu đề thi mới',accept:'Bắt đầu',kind:'danger'}))
     return; let m = $('examMode').value; let qs = m === 'mid26' ? mid26Questions('M26_') : m === 'mid26variant' ? mid26Questions('MV26_') : m === 'mid26mix' ? shuffle(mid26Questions('M26_').map((q, i) => Math.random() < .5 ? q : mid26Questions('MV26_')[i])) : m === 'original' ? Q.filter(q => q.id.startsWith('G')).sort((a, b) => +a.id.slice(1) - +b.id.slice(1)) : m === 'bank' ? bankExam() : balanced(m === 'random', +m - 1); let label = m === 'mid26' ? 'Giữa kỳ chính thức 07/12/2026' : m === 'mid26variant' ? 'Đề phát triển từ giữa kỳ 2026–2027 I' : m === 'mid26mix' ? 'Mô phỏng giữa kỳ · trộn gốc và biến thể' : m === 'original' ? 'Đề gốc 20 câu' : m === 'random' ? 'Đề ngẫu nhiên 50 câu' : m === 'bank' ? 'Đề các năm 50 câu' : 'Đề phát triển 0' + m; exam = makeSession(qs, 'exam', label, selectedExamMinutes(), m === 'original' || m === 'mid26'); store.exam = exam; save(); $('examSetup').classList.add('hidden'); renderSession(exam); }
 function resumeExam() { if (!store.exam)
     return; exam = store.exam; $('examSetup').classList.add('hidden'); if (Date.now() >= exam.deadline)
@@ -27005,10 +27116,10 @@ function renderSession(s) {
     }
     const it = s.items[s.idx], q = IDS[it.id], num = s.items.filter(x => hasAns(x.a)).length;
     const root = mount(s), previous = root.querySelector('#palette')?.scrollTop || 0;
-    const opts = q.type === 'mc' ? it.order.map((orig, i) => `<button class="opt ${orig === it.a ? 'selected' : ''}" onclick="pick(${orig})"><span class="letter">${'ABCD'[i] || i + 1}</span><span class="option-text">${richMath(q.options[orig])}</span></button>`).join('') : `<label for="numeric" class="small">Nhập số, không kèm đơn vị (chấp nhận dấu chấm hoặc phẩy)</label><input id="numeric" class="numfield" inputmode="decimal" autocomplete="off" value="${E(it.a ?? '')}" oninput="numericInput(this.value)" onkeydown="numericKey(event)" placeholder="Ví dụ: 51.2">`;
+    const opts = q.type === 'mc' ? renderAnswerOptions(q, it, false) : `<label for="numeric" class="small">Nhập số, không kèm đơn vị (chấp nhận dấu chấm hoặc phẩy)</label><input id="numeric" class="numfield" inputmode="decimal" autocomplete="off" value="${E(it.a ?? '')}" oninput="numericInput(this.value)" onkeydown="numericKey(event)" placeholder="Ví dụ: 51.2">`;
     root.innerHTML = `<div class="testlayout quiz-layout">
     <article class="card quiz-question-card exam-question-card">
-      <div class="quiz-question-head row between"><span class="tag">Câu ${s.idx + 1}/${s.items.length} · ${q.type === 'num' ? 'Nhập số' : 'Chọn một đáp án'}</span><div class="quiz-head-actions"><span class="quiz-mobile-clock" id="mobileClock" role="timer">${formatClock((s.deadline - Date.now()) / 1000)}</span>${quizMapButton(s)}${quizMarkButton(s)}</div></div>
+      <div class="quiz-question-head row between"><button type="button" class="mobile-exam-exit" onclick="go('home')" aria-label="Về tổng quan, giữ đề đang làm" title="Về tổng quan">${quizChevron(-1)}</button><span class="tag">Câu ${s.idx + 1}/${s.items.length} · ${q.type === 'num' ? 'Nhập số' : 'Chọn một đáp án'}</span><div class="quiz-head-actions">${examFullscreenButton()}<span class="quiz-mobile-clock" id="mobileClock" role="timer">${formatClock((s.deadline - Date.now()) / 1000)}</span>${quizMapButton(s)}${quizMarkButton(s)}</div></div>
       <div class="question-scroll"><div class="qtext">${richMath(q.q)}</div><div class="opts">${opts}</div><div class="row quiz-clear"><button onclick="clearAnswer()">Xóa lựa chọn</button></div></div>
       <div class="question-footer"><div class="question-nav"><button onclick="move(-1)" ${s.idx === 0 ? 'disabled' : ''}>${quizChevron(-1)} Câu trước</button><span class="next-msg quiz-exam-status">${num}/${s.items.length} đã trả lời</span><button class="primary" onclick="move(1)">${s.idx === s.items.length - 1 ? 'Nộp bài' : 'Câu tiếp theo ' + quizChevron(1)}</button></div></div>
     </article>
@@ -27078,8 +27189,8 @@ function move(d) { let s = activeSession(); if (!s || s.done)
     return;
 } if (s.idx + d >= 0)
     jump(s.idx + d); }
-function askFinish() { let s = activeSession(); if (!s || s.done)
-    return; stopAutoNext(); commitNumeric(false); renderSession(s); let n = s.items.filter(x => !hasAns(x.a)).length; if (confirm(`Kết thúc ${s.label}? Còn ${n} câu chưa trả lời.`))
+async function askFinish() { let s = activeSession(); if (!s || s.done)
+    return; stopAutoNext(); commitNumeric(false); renderSession(s); let n = s.items.filter(x => !hasAns(x.a)).length; if (await uiConfirm(`${s.label}\n${n ? `Còn ${n} câu chưa trả lời.` : 'Bạn đã trả lời tất cả câu hỏi.'}`, {title:s.mode==='exam'?'Nộp bài thi?':'Tổng kết lượt luyện?',accept:s.mode==='exam'?'Nộp bài':'Tổng kết',cancel:'Làm tiếp'}))
     finish(s, false); }
 function formatClock(n) { n = Math.max(0, Math.ceil(n)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); }
 function timerRingHtml(s) { let total = Math.max(1, Math.round((s.deadline - s.start) / 1000)); let left = Math.max(0, Math.ceil((s.deadline - Date.now()) / 1000)); let pct = Math.max(0, Math.min(100, left / total * 100)); return `<div class="timer-ring${left <= 300 ? ' low' : ''}" role="timer" aria-live="off" aria-label="Còn ${formatClock(left)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" pathLength="100" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="60" cy="60" r="52" pathLength="100" fill="none" class="timer-arc" stroke="var(--accent)" stroke-width="9" stroke-dasharray="${pct} 100" stroke-linecap="round" transform="rotate(-90 60 60)" visibility="${pct > 0 ? 'visible' : 'hidden'}"/></svg><div><strong class="mono">${formatClock(left)}</strong></div></div>`; }
@@ -27111,7 +27222,7 @@ function tick() { if (!exam || exam.done)
 } }
 setInterval(tick, 250);
 function finish(s, auto) { if (s.done)
-    return; if (s.mode === 'practice') {
+    return; if (pendingAppDialog?.exam === s) dismissAppDialog(); if (s.mode === 'practice') {
     stopAutoNext();
     cancelNumeric();
 } s.done = true; s.auto = auto; s.end = Date.now(); s.items.forEach(it => { if (!it.checked) {
@@ -27136,9 +27247,9 @@ function flashMove(d) { if (fi + d >= 0 && fi + d < fs.length) {
     fi += d;
     flashRender();
 } }
-function renderHistory() { let mode = store.statsMode || 'all', t = modeTally(Q, mode); let groups = [['all', 'Tất cả'], ['practice', 'Ôn luyện'], ['exam', 'Thi thử']]; $('historyBody').innerHTML = `<div class="row stat-tabs">${groups.map(([v, l]) => `<button class="${mode === v ? 'active' : ''}" onclick="store.statsMode='${v}';save();renderHistory()">${l}</button>`).join('')}</div><div class="grid stats-grid">${[[t.done, 'Đã làm'], [t.ok, 'Đúng'], [t.wrong, 'Sai'], [t.blank, 'Chưa làm']].map(([v, l], i) => `<div class="stat"><b class="${i === 1 ? 'ok-text' : i === 2 ? 'bad-text' : ''}">${v}</b><span class="small">${l}</span></div>`).join('')}</div>${statusBar(t)}<p class="small">Thống kê câu duy nhất, lấy kết quả gần nhất trong chế độ đang chọn. Bài tập tự giải không chấm điểm tự động nên không tính vào đây. Số lượt trả lời có thể lớn hơn do làm lại. Dữ liệu V7 cũ chỉ có tổng chung, không tự suy đoán chế độ.</p><h3>Tiến độ từng chương</h3><div class="scroll"><table><thead><tr><th>Chương</th><th>Tiến độ</th><th>Đúng</th><th>Sai</th><th>Chưa làm</th></tr></thead><tbody>${CH.slice(1).map((c, i) => { let z = modeTally(Q.filter(q => q.ch === i + 1), mode); return `<tr><td>Ch ${i + 1} · ${E(c)}</td><td>${z.done}/${z.total}${statusBar(z)}</td><td class="ok-text">${z.ok}</td><td class="bad-text">${z.wrong}</td><td>${z.blank}</td></tr>`; }).join('')}</tbody></table></div><h3>Theo loại câu</h3><div class="grid">${[['mc', 'Trắc nghiệm'], ['num', 'Nhập số']].map(([k, l]) => { let z = modeTally(Q.filter(q => q.type === k), mode); return `<div class="stat"><b>${z.done}/${z.total}</b>${l}${statusBar(z)}${statsLine(z)}</div>`; }).join('')}</div><h3 style="margin-top:20px">Lượt luyện đã lưu</h3><div class="saved-list">${Object.values(store.practiceSets).filter(validPractice).sort((a, b) => b.start - a.start).map(s => { let z = sessionTally(s); return `<div class="saved-row"><div><b>${E(s.label)}</b><div class="small">${z.done}/${z.total} đã làm · ${z.ok} đúng · ${z.wrong} sai · ${z.blank} chưa làm</div></div><button onclick="loadSaved(${E(JSON.stringify(s.key))})">${s.done ? 'Xem / làm lại' : 'Tiếp tục'}</button></div>`; }).join('') || '<p class="small">Chưa có lượt lưu.</p>'}</div><h3 style="margin-top:20px">Lịch sử hoàn thành</h3><div class="scroll"><table><tr><th>Lượt</th><th>Thời điểm</th><th>Đúng / Tổng</th><th>Sai</th><th>Trống</th><th>Thời gian</th></tr>${store.history.filter(h => mode === 'all' || h.mode === mode).map(h => `<tr><td>${E(h.label)}</td><td>${E(new Date(h.date).toLocaleString('vi-VN'))}</td><td>${h.score}/${h.total}</td><td>${h.blank == null ? '—' : h.total - h.score - h.blank}</td><td>${h.blank ?? '—'}</td><td>${Math.floor(h.seconds / 60)}p ${h.seconds % 60}s</td></tr>`).join('') || '<tr><td colspan="6">Chưa có lượt hoàn thành.</td></tr>'}</table></div>`; }
+function renderHistory() { let mode = store.statsMode || 'all', t = modeTally(Q, mode); let groups = [['all', 'Tất cả'], ['practice', 'Luyện tập'], ['exam', 'Thi thử']]; $('historyBody').innerHTML = `<div class="row stat-tabs">${groups.map(([v, l]) => `<button class="${mode === v ? 'active' : ''}" onclick="store.statsMode='${v}';save();renderHistory()">${l}</button>`).join('')}</div><div class="grid stats-grid">${[[t.done, 'Đã làm'], [t.ok, 'Đúng'], [t.wrong, 'Sai'], [t.blank, 'Chưa làm']].map(([v, l], i) => `<div class="stat"><b class="${i === 1 ? 'ok-text' : i === 2 ? 'bad-text' : ''}">${v}</b><span class="small">${l}</span></div>`).join('')}</div>${statusBar(t)}<p class="small">Thống kê câu duy nhất, lấy kết quả gần nhất trong chế độ đang chọn. Bài tập tự giải không chấm điểm tự động nên không tính vào đây. Số lượt trả lời có thể lớn hơn do làm lại. Dữ liệu V7 cũ chỉ có tổng chung, không tự suy đoán chế độ.</p><h3>Tiến độ từng chương</h3><div class="scroll"><table><thead><tr><th>Chương</th><th>Tiến độ</th><th>Đúng</th><th>Sai</th><th>Chưa làm</th></tr></thead><tbody>${CH.slice(1).map((c, i) => { let z = modeTally(Q.filter(q => q.ch === i + 1), mode); return `<tr><td>Ch ${i + 1} · ${E(c)}</td><td>${z.done}/${z.total}${statusBar(z)}</td><td class="ok-text">${z.ok}</td><td class="bad-text">${z.wrong}</td><td>${z.blank}</td></tr>`; }).join('')}</tbody></table></div><h3>Theo loại câu</h3><div class="grid">${[['mc', 'Trắc nghiệm'], ['num', 'Nhập số']].map(([k, l]) => { let z = modeTally(Q.filter(q => q.type === k), mode); return `<div class="stat"><b>${z.done}/${z.total}</b>${l}${statusBar(z)}${statsLine(z)}</div>`; }).join('')}</div><h3 style="margin-top:20px">Lượt luyện đã lưu</h3><div class="saved-list">${Object.values(store.practiceSets).filter(validPractice).sort((a, b) => b.start - a.start).map(s => { let z = sessionTally(s); return `<div class="saved-row"><div><b>${E(s.label)}</b><div class="small">${z.done}/${z.total} đã làm · ${z.ok} đúng · ${z.wrong} sai · ${z.blank} chưa làm</div></div><button onclick="loadSaved(${E(JSON.stringify(s.key))})">${s.done ? 'Xem / làm lại' : 'Tiếp tục'}</button></div>`; }).join('') || '<p class="small">Chưa có lượt lưu.</p>'}</div><h3 style="margin-top:20px">Lịch sử hoàn thành</h3><div class="scroll"><table><tr><th>Lượt</th><th>Thời điểm</th><th>Đúng / Tổng</th><th>Sai</th><th>Trống</th><th>Thời gian</th></tr>${store.history.filter(h => mode === 'all' || h.mode === mode).map(h => `<tr><td>${E(h.label)}</td><td>${E(new Date(h.date).toLocaleString('vi-VN'))}</td><td>${h.score}/${h.total}</td><td>${h.blank == null ? '—' : h.total - h.score - h.blank}</td><td>${h.blank ?? '—'}</td><td>${Math.floor(h.seconds / 60)}p ${h.seconds % 60}s</td></tr>`).join('') || '<tr><td colspan="6">Chưa có lượt hoàn thành.</td></tr>'}</table></div>`; }
 function exportStats() { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' })); a.download = 'Networking_tien_do.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-function resetAll() { if (!confirm('Xóa tiến độ, câu sai, đánh dấu và đề đang làm?'))
+async function resetAll() { if (!await uiConfirm('Toàn bộ tiến độ, câu sai, đánh dấu và đề đang làm sẽ bị xóa. Không thể hoàn tác.',{title:'Xóa toàn bộ tiến độ?',accept:'Xóa dữ liệu',kind:'danger'}))
     return; store = { seen: {}, wrong: {}, marked: {}, history: [], days: {}, theme: store.theme, exam: null, practice: null, practicePrefs: { delay: 0 }, lastTab: 'home', byMode: { practice: {}, exam: {} }, practiceSets: {}, flashProgress: {} }; practice = exam = null; save(); location.reload(); }
 // V7 practice lifecycle. Keep V6 storage key so progress can be reused when the browser shares storage.
 const filterIDs = ['pch', 'ptopic', 'ptype', 'pcount', 'psource', 'psearch', 'pwrong', 'pmark', 'pnew'];
@@ -27172,14 +27283,14 @@ else {
     store.practice = null;
 } save(); }
 function practiceLabel(f) { let c = chapterName(f.pch); return `${f.psource === 'X27_' ? 'Luyện mở rộng · ' : isMidSource(f.psource) ? midLabel(f.psource) + ' · ' : ''}${c} · ${f.ptype === 'num' ? 'Bài tính' : f.ptype === 'mc' ? 'Trắc nghiệm' : 'Hỗn hợp'}${f.ptopic === 'all' ? '' : ' · ' + f.ptopic}${f.psource === 'Y2425_' ? ' · Đề 1 (2024–2025)' : f.psource === 'Y2425B_' ? ' · Đề 2 (2024–2025)' : f.psource === 'Y2425' ? ' · Hai đề 2024–2025' : ''}${f.pwrong ? ' · Câu sai' : f.pnew ? ' · Chưa luyện' : f.pmark ? ' · Đánh dấu' : ''}`; }
-function beginPractice(qs, label, key, shortcut = false, f = getFilters()) {
+async function beginPractice(qs, label, key, shortcut = false, f = getFilters()) {
     let saved = store.practiceSets[key];
-    if (validPractice(saved) && !saved.done && (shortcut || confirm('Bộ câu này đang làm dở. Tiếp tục lượt đã lưu? (Hủy để bắt đầu lại bộ này)'))) {
+    if (validPractice(saved) && !saved.done && (shortcut || await uiConfirm('Bộ câu này đang làm dở. Chọn tiếp tục hoặc bắt đầu lại.',{title:'Tiếp tục lượt luyện?',accept:'Tiếp tục',cancel:'Làm lại'}))) {
         loadSaved(key);
         return;
     }
     if (!qs.length) {
-        alert('Không có câu phù hợp. Tiến độ đã lưu được giữ nguyên.');
+        uiAlert('Không có câu phù hợp. Tiến độ đã lưu được giữ nguyên.');
         return;
     }
     cancelNumeric();
@@ -27249,12 +27360,10 @@ function renderPractice(s) {
     }
     let it = s.items[s.idx], q = IDS[it.id], t = sessionTally(s), all = t.blank === 0;
     let correct = isCorrect(q, it.a);
-    let opts = q.type === 'mc' ? it.order.map((orig, i) => { let css = it.checked ? (orig === q.answer ? 'correct' : orig === it.a ? 'wrong' : '') : orig === it.a ? 'selected' : ''; return `<button class="opt ${css}" ${it.checked ? 'disabled' : ''} onclick="pick(${orig})"><span class="letter">${'ABCD'[i] || i + 1}</span><span class="option-text">${richMath(q.options[orig])}</span>${it.checked && orig === q.answer ? '<span class="opt-symbol">✓</span>' : it.checked && orig === it.a ? '<span class="opt-symbol">×</span>' : ''}</button>`; }).join('') : `<label for="numeric" class="small">Đáp số (không kèm đơn vị)</label><input id="numeric" class="numfield" inputmode="decimal" autocomplete="off" value="${E(it.a ?? '')}" ${it.checked ? 'disabled' : ''} oninput="numericInput(this.value)" onkeydown="numericKey(event)" placeholder="Nhập kết quả…">${!it.checked ? '<span class="auto-status small" id="autoStatus" aria-live="polite">Enter để chấm ngay · tự chấm sau 2 giây ngừng gõ</span>' : ''}`;
+    let opts = q.type === 'mc' ? renderAnswerOptions(q, it, it.checked) : `<label for="numeric" class="small">Đáp số (không kèm đơn vị)</label><input id="numeric" class="numfield" inputmode="decimal" autocomplete="off" value="${E(it.a ?? '')}" ${it.checked ? 'disabled' : ''} oninput="numericInput(this.value)" onkeydown="numericKey(event)" placeholder="Nhập kết quả…">${!it.checked ? '<span class="auto-status small" id="autoStatus" aria-live="polite">Enter để chấm ngay · tự chấm sau 2 giây ngừng gõ</span>' : ''}`;
     let previous = mount(s).querySelector('#palette')?.scrollTop || 0;
-    let chapters = [...new Set(s.items.map(x => IDS[x.id].ch))].sort();
-    let sub = chapters.map(ch => { let set = s.items.filter(x => IDS[x.id].ch === ch), ok = set.filter(x => x.checked && isCorrect(IDS[x.id], x.a)).length, wrong = set.filter(x => x.checked && hasAns(x.a) && !isCorrect(IDS[x.id], x.a)).length; let z = { total: set.length, ok, wrong, blank: set.length - ok - wrong }; return `<div class="chapter-mini"><div class="row between"><span>Ch ${ch}</span><span>${ok + wrong}/${set.length}</span></div>${statusBar(z)}</div>`; }).join('');
-    let progress = `<div class="quiz-side-head"><div class="map-head"><div><h3>Bản đồ câu hỏi</h3><p class="small" id="answeredCount">${t.done}/${t.total} đã chấm</p></div>${progressRing(t, "mini")}</div><div class="bar" aria-hidden="true"><i id="sessionBar" style="width:${t.done / t.total * 100}%"></i></div>${statsLine(t)}${quizMapClose()}</div><div class="palette" id="palette">${palette(s)}</div><div class="quiz-side-footer">${quizLegend()}<details class="side-chapters"><summary>Tiến độ theo chương</summary>${sub}</details><button class="finish-btn" onclick="askFinish()">Tổng kết lượt luyện</button></div>`;
-    mount(s).innerHTML = `<div class="practice-workspace"><header class="practice-top quiz-toolbar"><button type="button" class="quiz-back" onclick="backToChapters()">${quizChevron(-1)} <span>Tất cả chương</span></button><div class="quiz-run-info"><h2 title="${E(s.label)}">${E(s.label)}</h2><span class="quiz-run-stats">Câu <b>${s.idx + 1}/${t.total}</b><span class="quiz-stat-divider"> · </span><span class="ok-text">${t.ok} đúng</span> · <span class="bad-text">${t.wrong} sai</span> · ${t.blank} chưa làm</span></div><div class="quiz-toolbar-actions"><span class="quiz-saved small" title="${s.area === 'bank' ? 'Đề các năm' : 'Ôn luyện'} · Đã lưu tự động"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg> Đã lưu</span><div class="dash-controls"><label for="autoDelay">Tự chuyển</label><select id="autoDelay" aria-label="Tự chuyển câu" onchange="setAutoDelay(this.value)">${[[0, 'Tắt'], [.75, '0,75 giây'], [1, '1 giây'], [3, '3 giây'], [5, '5 giây'], [15, '15 giây']].map(([v, l]) => `<option value="${v}" ${+store.practicePrefs.delay === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></header><div class="bar top-progress">${statusBar(t)}</div><div class="practice-columns quiz-layout"><article class="card practice-question-card quiz-question-card"><div class="row between question-meta quiz-question-head"><div class="row"><span class="tag">Ch ${q.ch}</span><span class="small">Câu ${s.idx + 1} · ${q.type === 'num' ? 'Nhập số' : 'Trắc nghiệm'}</span></div><div class="quiz-head-actions">${quizMapButton(s)}${quizMarkButton(s)}</div></div><div class="question-scroll"><div class="question-source">${E(q.topic)} · ${E(q.source)} · ${E(q.id)}</div><div class="qtext">${richMath(q.q)}</div><div class="opts">${opts}</div>${!it.checked ? '<div class="row hint-row"><button class="text-btn" onclick="mount(activeSession()).querySelector(&quot;#hint&quot;).classList.toggle(&quot;hidden&quot;)">◇ Gợi ý</button></div>' : ''}<div id="hint" class="feedback hint-panel hidden"><b>${q.calc ? 'Công thức / hướng giải' : 'Gợi ý kiến thức'}</b>${richMath(q.hint)}</div>${it.checked ? `<section class="feedback answer-feedback ${correct ? 'good' : 'bad'}" aria-live="polite"><div class="answer-state">${correct ? '✓ Chính xác' : '✕ Chưa chính xác'} <span>· Đáp án: ${richMath(ansText(q, q.answer))}</span></div>${solutionHtml(q)}<div class="row" style="margin-top:10px"><button class="text-btn" onclick="retryQuestion()">↻ Làm lại câu này</button></div></section>` : ''}</div><div class="question-footer"><div class="question-nav"><button onclick="move(-1)" ${s.idx === 0 ? 'disabled' : ''}>${quizChevron(-1)} Câu trước</button><span id="nextStatus" class="next-msg" aria-live="polite"></span><button class="primary" onclick="practiceNext()">${all ? 'Tổng kết' : s.idx === s.items.length - 1 ? 'Câu chưa làm' : 'Câu tiếp theo ' + quizChevron(1)}</button></div></div></article><aside class="card practice-map quiz-side" id="quizMap">${progress}</aside></div></div>`;
+    let progress = `<div class="quiz-side-head"><div class="map-head"><div><h3>Bản đồ câu hỏi</h3><p class="small" id="answeredCount">${t.done}/${t.total} đã chấm</p></div>${progressRing(t, "mini")}</div><div class="bar" aria-hidden="true"><i id="sessionBar" style="width:${t.done / t.total * 100}%"></i></div>${statsLine(t)}${quizMapClose()}</div><div class="palette" id="palette">${palette(s)}</div><div class="quiz-side-footer">${quizLegend()}<button class="finish-btn" onclick="askFinish()">Tổng kết lượt luyện</button></div>`;
+    mount(s).innerHTML = `<div class="practice-workspace"><header class="practice-top quiz-toolbar"><button type="button" class="quiz-back" onclick="backToChapters()">${quizChevron(-1)} <span>Chọn chương</span></button><div class="quiz-run-info"><h2 title="${E(s.label)}">${E(s.label)}</h2><span class="quiz-run-stats">Câu <b>${s.idx + 1}/${t.total}</b><span class="quiz-stat-divider"> · </span><span class="ok-text">${t.ok} đúng</span> · <span class="bad-text">${t.wrong} sai</span> · ${t.blank} chưa làm</span></div><div class="quiz-toolbar-actions"><span class="quiz-saved small" title="${s.area === 'bank' ? 'Đề các năm' : 'Luyện tập'} · Đã lưu tự động"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg> Đã lưu</span><div class="dash-controls"><label for="autoDelay">Tự chuyển</label><select id="autoDelay" aria-label="Tự chuyển câu" onchange="setAutoDelay(this.value)">${[[0, 'Tắt'], [.75, '0,75 giây'], [1, '1 giây'], [3, '3 giây'], [5, '5 giây'], [15, '15 giây']].map(([v, l]) => `<option value="${v}" ${+store.practicePrefs.delay === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div></header><div class="bar top-progress">${statusBar(t)}</div><div class="practice-columns quiz-layout"><article class="card practice-question-card quiz-question-card"><div class="row between question-meta quiz-question-head"><div class="row"><span class="tag">Ch ${q.ch}</span><span class="small">Câu ${s.idx + 1} · ${q.type === 'num' ? 'Nhập số' : 'Trắc nghiệm'}</span></div><div class="quiz-head-actions">${quizMapButton(s)}${quizMarkButton(s)}</div></div><div class="question-scroll"><div class="question-source">${E(q.topic)} · ${E(q.source)} · ${E(q.id)}</div><div class="qtext">${richMath(q.q)}</div><div class="opts">${opts}</div>${!it.checked ? '<div class="row hint-row"><button class="text-btn" onclick="mount(activeSession()).querySelector(&quot;#hint&quot;).classList.toggle(&quot;hidden&quot;)">◇ Gợi ý</button></div>' : ''}<div id="hint" class="feedback hint-panel hidden"><b>${q.calc ? 'Công thức / hướng giải' : 'Gợi ý kiến thức'}</b>${richMath(q.hint)}</div>${it.checked ? `<section class="feedback answer-feedback ${correct ? 'good' : 'bad'}" aria-live="polite"><div class="answer-state">${correct ? '✓ Chính xác' : '✕ Chưa chính xác'} <span>· Đáp án: ${richMath(ansText(q, q.answer))}</span></div>${solutionHtml(q)}<div class="row" style="margin-top:10px"><button class="text-btn" onclick="retryQuestion()">↻ Làm lại câu này</button></div></section>` : ''}</div><div class="question-footer"><div class="question-nav"><button onclick="move(-1)" ${s.idx === 0 ? 'disabled' : ''}>${quizChevron(-1)} Câu trước</button><span id="nextStatus" class="next-msg" aria-live="polite"></span><button class="primary" onclick="practiceNext()">${all ? 'Tổng kết' : s.idx === s.items.length - 1 ? 'Câu chưa làm' : 'Câu tiếp theo ' + quizChevron(1)}</button></div></div></article><aside class="card practice-map quiz-side" id="quizMap">${progress}</aside></div></div>`;
     // only focus editable number fields, never select a choice via an accidental Enter
     updateNextStatus();
     renderResume();
@@ -27399,7 +27508,7 @@ async function importProgressFile(input) { let f = input.files?.[0]; input.value
     if (f.size > 25 * 1024 * 1024)
         throw Error('File vượt 25 MB.');
     let imported = cleanBackup(JSON.parse(await f.text()));
-    if (!confirm(`Nhập ${Object.keys(imported.seen).length} câu đã thống kê và ${Object.keys(imported.practiceSets).length} bộ luyện? Dữ liệu hiện tại sẽ được thay thế. Hãy xuất JSON trước nếu muốn giữ lại.`))
+    if (!await uiConfirm(`Nhập ${Object.keys(imported.seen).length} câu đã thống kê và ${Object.keys(imported.practiceSets).length} bộ luyện? Dữ liệu hiện tại sẽ được thay thế. Hãy xuất JSON trước nếu muốn giữ lại.`))
         return;
     cancelNumeric();
     stopAutoNext();
@@ -27408,7 +27517,7 @@ async function importProgressFile(input) { let f = input.files?.[0]; input.value
     store = imported;
     save();
     if (!storageOK) {
-        alert('Trình duyệt không lưu được dữ liệu. Dữ liệu đã nhập đang có trong phiên này; hãy xuất JSON trước khi đóng trang.');
+        uiAlert('Trình duyệt không lưu được dữ liệu. Dữ liệu đã nhập đang có trong phiên này; hãy xuất JSON trước khi đóng trang.');
         initPractice();
         theme();
         renderHome();
@@ -27420,10 +27529,10 @@ async function importProgressFile(input) { let f = input.files?.[0]; input.value
     renderHome();
     renderResume();
     go('practice');
-    alert('Đã khôi phục tiến độ gần nhất theo chương.');
+    uiAlert('Đã khôi phục tiến độ gần nhất theo chương.');
 }
 catch (e) {
-    alert('Không nhập được: ' + e.message);
+    uiAlert('Không nhập được: ' + e.message);
 } }
 // Formula source / search; keep the original examples and legacy detailed notes available.
 // V11 — only the latest attempt per chapter and learning area.
@@ -27438,6 +27547,33 @@ const bankPool = q => q.source.startsWith('Test bank');
 const defaultFilters = (a, ch = '') => ({ pch: String(ch), ptopic: 'all', ptype: 'all', pcount: 'all', psource: a === 'bank' ? 'B' : 'all', psearch: '', pwrong: false, pmark: false, pnew: false });
 const areaPool = a => a === 'bank' ? Q.filter(bankPool) : Q;
 function inferSlot(s) { let chapters = [...new Set(s.items.map(x => IDS[x.id].ch))]; let a = s.area === 'bank' ? 'bank' : s.filters?.psource === 'B' && s.items.every(x => bankPool(IDS[x.id])) ? 'bank' : 'practice'; return slotKey(a, chapterKey(chapters.join(','))); }
+// === UNIFIED PRACTICE: migration, source filters and cumulative results ===
+// Keep KEY, question IDs and all exam state. The old bank is now a source filter.
+function mergePracticeModes() {
+    const dst = store.byMode.practice, old = store.byMode.bank || {};
+    for (const [id, incoming] of Object.entries(old)) {
+        if (!IDS[id] || !incoming) continue;
+        const current = dst[id];
+        // When timestamps are missing, prefer the known practice result unless the bank has a timestamp.
+        if (!current || (+incoming.at || 0) > (+current.at || 0)) dst[id] = {...incoming};
+    }
+    store.byMode.bank = {}; // prevent stale entries from overriding later practice answers
+    const slots = store.chapterSlots;
+    for (const [key, session] of Object.entries(slots)) {
+        if (!validPractice(session) || (session.area !== 'bank' && !key.startsWith('bank:'))) continue;
+        const ch = chapterKey(session.filters?.pch || session.items.map(i => IDS[i.id].ch).join(','));
+        const newKey = 'practice:source:B:' + ch;
+        const existing = slots[newKey];
+        const time = x => +x?.updated || +x?.end || +x?.start || 0;
+        const migrated = {...session, area:'practice', key:newKey, filters:{...defaultFilters('practice',ch),...session.filters,pch:ch,psource:'B'}};
+        if (!existing || time(migrated) >= time(existing)) slots[newKey] = migrated;
+        delete slots[key];
+    }
+    // Keep old exam summaries and practice history, but use one practice category.
+    for (const h of store.history || []) if(h.mode === 'bank') h.mode = 'practice';
+    if (store.statsMode === 'bank') store.statsMode = 'practice';
+}
+
 function initLatest() {
     store.byMode = store.byMode || {};
     for (let k of ['practice', 'bank', 'exam'])
@@ -27446,7 +27582,7 @@ function initLatest() {
     for (let s of candidates) {
         if (!validPractice(s))
             continue;
-        if (/^practice:(?:mid:(?:M26_|MV26_|M)|extension):(all|[1-6](,[1-6])*)$/.test(s.key || '')) {
+        if (/^practice:(?:mid:(?:M26_|MV26_|M)|extension|source:B):(all|[1-6](,[1-6])*)$/.test(s.key || '')) {
             let prior = slots[s.key];
             if (!prior || (s.updated || s.end || s.start) >= (prior.updated || prior.end || prior.start))
                 slots[s.key] = s;
@@ -27479,11 +27615,13 @@ function initLatest() {
     }
     recoverCumulative(candidates);
     store.chapterSlots = slots;
+    mergePracticeModes();
     delete store.practiceSets;
     delete store.practiceArchive;
     delete store.practice;
     delete store.flashProgress;
     store.filterPrefs = store.filterPrefs || {};
+    if(store.lastTab === 'bank') store.filterPrefs.practice = {...(store.filterPrefs.bank || defaultFilters('practice')), psource:'B'};
     for (let a of ['practice', 'bank']) {
         let last = Object.values(slots).filter(s => s.area === a && s.key !== 'sprint:final60').sort((x, y) => (y.updated || y.end || y.start) - (x.updated || x.end || x.start))[0];
         store.filterPrefs[a] = { ...defaultFilters(a), ...(last?.filters || {}), ...(store.filterPrefs[a] || {}) };
@@ -27502,23 +27640,23 @@ function initLatest() {
 }
 function persistFilters() { if (tab !== 'practice' || working)
     return; store.filterPrefs[area] = getFilters(); save(); }
-filtered = function () { let f = getFilters(), entries = store.byMode[area] || {}; let kw = normalizeText(f.psearch.trim()); return areaPool(area).filter(q => inChapters(q, f.pch) && (f.ptopic === 'all' || q.topic === f.ptopic) && (f.ptype === 'all' || q.type === f.ptype) && (area === 'bank' || f.psource === 'all' || (f.psource === 'B' ? bankPool(q) : q.id.startsWith(f.psource))) && (!kw || normalizeText([q.id, q.q, q.topic, ...q.options].join(' ')).includes(kw)) && (!f.pwrong || entries[q.id]?.last === false) && (!f.pmark || store.marked[q.id]) && (!f.pnew || !entries[q.id])); };
+filtered = function () { let f = getFilters(), entries = store.byMode[area] || {}; let kw = normalizeText(f.psearch.trim()); return areaPool(area).filter(q => inChapters(q, f.pch) && (f.ptopic === 'all' || q.topic === f.ptopic) && (f.ptype === 'all' || q.type === f.ptype) && sourceMatches(q, f.psource) && (!kw || normalizeText([q.id, q.q, q.topic, ...q.options].join(' ')).includes(kw)) && (!f.pwrong || entries[q.id]?.last === false) && (!f.pmark || store.marked[q.id]) && (!f.pnew || !entries[q.id])); };
 topics = function () { let c = $('pch').value, old = $('ptopic').value; let ts = [...new Set(areaPool(area).filter(q => inChapters(q, c)).map(q => q.topic))].sort(); $('ptopic').innerHTML = '<option value="all">Tất cả chủ đề</option>' + ts.map(t => `<option>${E(t)}</option>`).join(''); if (ts.includes(old))
     $('ptopic').value = old; countPool(); };
 countPool = function () { let n = filtered().length; $('poolCount').textContent = `${n} câu phù hợp · ${$('pcount').value === 'all' ? n : Math.min(n, +$('pcount').value)} câu mỗi lượt`; let b = $('startPracticeBtn'); if (b) {
     b.disabled = !n;
-    b.textContent = n ? 'Bắt đầu luyện ' + ($('pcount').value === 'all' ? n : Math.min(n, +$('pcount').value)) + ' câu' : 'Bắt đầu luyện';
+    b.textContent = 'Bắt đầu làm';
 } };
 function slotFor(a = area, ch = $('pch').value) { return store.chapterSlots[sourceSlot(a, ch, arguments.length === 0 ? $('psource').value : 'all')]; }
 function renderPicker() {
     renderChapterChoices();
     renderOverallProgress();
     let sel = $('pch').value;
-    $('practiceTitle').textContent = area === 'bank' ? 'Luyện đề các năm' : 'Ôn luyện theo chương';
-    $('chapterPicker').innerHTML = CH.slice(1).map((name, i) => { let ch = i + 1, qs = areaPool(area).filter(q => q.ch === ch), s = slotFor(area, ch), t = modeTally(qs, area); return `<button class="chapter-pick ${chapterNums(sel).includes(ch) ? 'selected' : ''}" data-ch="${ch}" onclick="chooseChapter(${ch})"><div class="pick-title"><span class="pick-num">${ch}</span><span>${E(name)}</span></div>${statusBar(t)}<div class="pick-foot"><span>${t.done}/${t.total} đã làm</span><span><b class="ok-text">${t.ok} đúng</b> · <b class="bad-text">${t.wrong} sai</b></span></div><div class="pick-foot"><span>${t.blank} chưa làm · ${s && !s.done ? 'Tiếp tục lượt' : t.done ? 'Xem tiến độ' : 'Chọn để luyện'}</span><span>›</span></div></button>`; }).join('');
+    $('practiceTitle').textContent = 'Luyện tập theo chương';
+    $('chapterPicker').innerHTML = CH.slice(1).map((name, i) => { let ch = i + 1, qs = areaPool(area).filter(q => q.ch === ch), s = store.chapterSlots[sourceSlot(area,ch,currentSource())], t = modeTally(qs, area); return `<button class="chapter-pick ${chapterNums(sel).includes(ch) ? 'selected' : ''}" data-ch="${ch}" onclick="chooseChapter(${ch})"><div class="pick-title"><span class="pick-num">${ch}</span><span>${E(name)}</span></div>${statusBar(t)}<div class="pick-foot"><span>${t.done}/${t.total} đã làm</span><span><b class="ok-text">${t.ok} đúng</b> · <b class="bad-text">${t.wrong} sai</b></span></div><div class="pick-foot"><span>${t.blank} chưa làm · ${s && !s.done ? 'Tiếp tục lượt' : t.done ? 'Xem tiến độ' : 'Chọn để luyện'}</span><span>›</span></div></button>`; }).join('');
     let s = slotFor(), t = scopeTally(sel);
     let el = $('practiceResume');
-    el.innerHTML = !chapterNums(sel).length ? '' : `<div class="v11-current cumulative-strip"><div><b>${E(isMidSource(currentSource()) ? midLabel(currentSource()) + ' · ' + chapterName(sel) : chapterName(sel))} · Tiến độ tích lũy</b><div class="small">${t.done}/${t.total} đã làm · ${t.ok} đúng · ${t.wrong} sai · ${t.blank} chưa làm</div>${statusBar(t)}${s ? `<div class="small">Lượt gần nhất: ${s.done ? 'đã kết thúc' : 'câu ' + (s.idx + 1)} · ${sessionTally(s).done}/${s.items.length} đã chấm</div>` : ''}</div><div class="row">${s ? `<button class="primary" onclick="openLatest()">${s.done ? 'Kết quả lượt gần nhất' : 'Tiếp tục lượt'}</button>` : ''}<button onclick="showCumulative()">Xem tiến độ</button><button onclick="retryScopeWrong()" ${t.wrong ? '' : 'disabled'}>Ôn câu sai (${t.wrong})</button></div></div>`;
+    el.innerHTML = !chapterNums(sel).length ? '' : `<div class="v11-current cumulative-strip"><div><b>${E(sourceScopeTitle(sel))} · Tiến độ tích lũy</b><div class="small">${t.done}/${t.total} đã làm · ${t.ok} đúng · ${t.wrong} sai · ${t.blank} chưa làm</div>${statusBar(t)}${s ? `<div class="small">Lượt gần nhất: ${s.done ? 'đã kết thúc' : 'câu ' + (s.idx + 1)} · ${sessionTally(s).done}/${s.items.length} đã chấm</div>` : ''}</div><div class="row">${s ? `<button class="primary" onclick="openLatest()">${s.done ? 'Kết quả lượt gần nhất' : 'Tiếp tục lượt'}</button>` : ''}<button onclick="showCumulative()">Xem tiến độ</button><button onclick="retryScopeWrong()" ${t.wrong ? '' : 'disabled'}>Ôn câu sai (${t.wrong})</button></div></div>`;
     $('psource').closest('label').hidden = area === 'bank';
     countPool();
 }
@@ -27531,7 +27669,8 @@ function enterArea(a, reset = false) { cancelNumeric(); stopAutoNext(); if (prac
     $('psource').value = 'B'; renderPicker(); save(); resetViewScroll(); }
 const prevGo = go;
 go = function (t) { if (t === 'practice' || t === 'bank') {
-    enterArea(t);
+    enterArea('practice');
+    if(t === 'bank'){ $('psource').value='B'; persistFilters(); renderPicker(); }
     return;
 } if (t === 'flash') {
     enterArea('practice');
@@ -27579,10 +27718,10 @@ function openLatest() { let s = slotFor(); if (!s)
     return; cancelNumeric(); stopAutoNext(); showWork(s); }
 function backToChapters() { cancelNumeric(); stopAutoNext(); if (practice)
     sessionSave(practice); enterArea(area); }
-function beginNew(qs, f, label, replace = false, keepOrder = null) { if (!qs.length) {
-    alert('Không có câu phù hợp.');
+async function beginNew(qs, f, label, replace = false, keepOrder = null) { if (!qs.length) {
+    uiAlert('Không có câu phù hợp.');
     return;
-} let key = sourceSlot(area, f.pch, f.psource), prev = store.chapterSlots[key]; if (prev && !replace && !confirm('Bắt đầu lượt mới? Vị trí của lượt gần nhất sẽ được thay thế; tiến độ tích lũy đúng/sai vẫn giữ nguyên.'))
+} let key = sourceSlot(area, f.pch, f.psource), prev = store.chapterSlots[key]; if (prev && !replace && !await uiConfirm('Vị trí của lượt gần nhất sẽ được thay thế. Tiến độ tích lũy đúng/sai vẫn được giữ nguyên.', {title:'Bắt đầu lượt luyện mới?',accept:'Bắt đầu'}))
     return; cancelNumeric(); stopAutoNext(); if (practice)
     sessionSave(practice); let s = makeSession(qs, 'practice', label || practiceLabel(f), 0, f.psource === 'M26_'); s.key = key; s.area = area; s.filters = { ...f }; if (keepOrder)
     s.items.forEach((it, i) => it.order = [...keepOrder[i]]); store.filterPrefs[area] = { ...f }; sessionSave(s); showWork(s); }
@@ -27604,7 +27743,7 @@ startPractice = function () { if (!chapterNums($('pch').value).length)
 } if (f.psource === 'M26_' && f.pcount === 'all')
     qs.sort((a, b) => a.id.localeCompare(b.id)); beginNew(qs, f, (area === 'bank' ? 'Đề các năm · ' : '') + practiceLabel(f)); };
 // Shortcuts open saved state if it matches, otherwise expose filters before replacing it.
-openPractice = function (ch, src = 'all', typ = 'all', n = 20) { enterArea(src === 'B' ? 'bank' : 'practice'); let f = { ...defaultFilters(area, ch), ptype: typ, pcount: String(n), psource: area === 'bank' ? 'B' : src }; restoreFilters(f); persistFilters(); renderPicker(); let prev = slotFor(); if (prev && prev.filters?.ptype === f.ptype && prev.filters?.pcount === f.pcount && prev.filters?.psource === f.psource) {
+openPractice = function (ch, src = 'all', typ = 'all', n = 20) { enterArea('practice'); let f = { ...defaultFilters(area, ch), ptype: typ, pcount: String(n), psource: area === 'bank' ? 'B' : src }; restoreFilters(f); persistFilters(); renderPicker(); let prev = slotFor(); if (prev && prev.filters?.ptype === f.ptype && prev.filters?.pcount === f.pcount && prev.filters?.psource === f.psource) {
     openLatest();
     return;
 } if (!prev)
@@ -27612,11 +27751,11 @@ openPractice = function (ch, src = 'all', typ = 'all', n = 20) { enterArea(src =
 beginPractice = function (qs, label, key, shortcut = false, f = getFilters()) { let ch = [...new Set(qs.map(q => q.ch))]; f = { ...f, pch: chapterKey(ch.join(',')) }; beginNew(qs, f, label); };
 function retryLatest(wrongOnly = false) { let s = slotFor(); if (!s)
     return; retryFrom(s, wrongOnly); }
-function retryFrom(s, wrongOnly) { if (wrongOnly) {
+async function retryFrom(s, wrongOnly) { if (wrongOnly) {
     retryScopeWrong(s.filters?.pch || 'all');
     return;
 } let items = s.items; if (!items.length)
-    return; if (!confirm('Làm lại bộ câu này? Tiến độ tích lũy vẫn giữ nguyên cho tới khi bạn trả lời lại từng câu.'))
+    return; if (!await uiConfirm('Làm lại bộ câu này? Tiến độ tích lũy vẫn giữ nguyên cho tới khi bạn trả lời lại từng câu.'))
     return; let f = { ...s.filters }; beginNew(items.map(x => IDS[x.id]), f, s.label, true, items.map(x => x.order)); }
 retryPractice = function () { if (practice?.done)
     retryFrom(practice, false); };
@@ -27628,7 +27767,7 @@ resumePractice = function () { if (practice) {
 renderResume = function () { if (tab === 'home')
     $('homeResume').innerHTML = ''; };
 const baseRenderPractice = renderPractice, baseResult = renderResult, baseFinish = finish;
-function workBack(s) { let root = mount(s); root.insertAdjacentHTML('afterbegin', `<div class="v11-back"><button onclick="backToChapters()">‹ Tất cả chương</button><span class="small">${s.area === 'bank' ? 'Đề các năm' : 'Ôn luyện'} · Đã lưu tự động</span></div>`); }
+function workBack(s) { let root = mount(s); root.insertAdjacentHTML('afterbegin', `<div class="v11-back"><button onclick="backToChapters()">‹ Tất cả chương</button><span class="small">${s.area === 'bank' ? 'Đề các năm' : 'Luyện tập'} · Đã lưu tự động</span></div>`); }
 // The active practice view now includes its own compact toolbar.
 renderPractice = function (s) { baseRenderPractice(s); };
 renderResult = function (s) { baseResult(s); let root = mount(s), t = sessionTally(s), card = root.querySelector('.card'), grid = card?.querySelector('.grid'); if (grid) {
@@ -27642,9 +27781,9 @@ renderResult = function (s) { baseResult(s); let root = mount(s), t = sessionTal
     row.innerHTML = '<button class="primary" onclick="retryPractice()">Làm lại đúng bộ câu</button><button onclick="retryFrom(practice,true)">Chỉ câu sai</button><button onclick="retryWholeChapter()">Làm lại toàn bộ chương đã chọn</button><button onclick="backToChapters()">Chọn chế độ khác</button>';
 } let f = root.querySelector('#reviewFilter'); if (f)
     f.innerHTML = '<option value="wrong">Sai / bỏ trống</option><option value="incorrect">Chỉ câu sai</option><option value="blank">Chỉ bỏ trống</option><option value="correct">Chỉ câu đúng</option><option value="all">Tất cả câu</option><option value="marked">Đánh dấu</option>'; };
-function retryWholeChapter() { if (!practice)
-    return; let ch = practice.filters?.pch || 'all'; if (!confirm('Làm lại toàn bộ câu trong các chương đã chọn? Tiến độ tích lũy chỉ thay đổi khi bạn trả lời từng câu.'))
-    return; let f = { ...defaultFilters(area, ch), psource: isMidSource(currentSource()) ? currentSource() : defaultFilters(area, ch).psource }, qs = scopeQuestions(ch); beginNew(shuffle(qs), f, practiceLabel(f) + (area === 'bank' ? ' · Đề các năm' : ''), true); }
+async function retryWholeChapter() { if (!practice)
+    return; let ch = practice.filters?.pch || 'all'; if (!await uiConfirm('Làm lại toàn bộ câu trong các chương đã chọn? Tiến độ tích lũy chỉ thay đổi khi bạn trả lời từng câu.'))
+    return; let f = { ...defaultFilters(area, ch), psource: currentSource() }, qs = scopeQuestions(ch); beginNew(shuffle(qs), f, practiceLabel(f) + (area === 'bank' ? ' · Đề các năm' : ''), true); }
 reviewList = function (s, f) { if (!s)
     return; let arr = s.items.map((x, i) => [x, i]).filter(([x]) => { let ok = isCorrect(IDS[x.id], x.a), answered = hasAns(x.a); return f === 'all' || (f === 'marked' ? x.flag || store.marked[x.id] : f === 'correct' ? ok : f === 'incorrect' ? answered && !ok : f === 'blank' ? !answered : !ok); }); mount(s).querySelector('#reviewList').innerHTML = arr.length ? arr.map(([x, i]) => { let q = IDS[x.id], ok = isCorrect(q, x.a); return `<article class="reviewItem"><span class="tag">Câu ${i + 1} · Ch ${q.ch} · ${E(q.source)}</span><h4>${richMath(q.q)}</h4>${q.type === 'mc' ? x.order.map((o, j) => `<div class="${o === q.answer ? 'answerline' : o === x.a ? 'wrongline' : ''}">${'ABCD'[j]}. ${richMath(q.options[o])}${o === q.answer ? ' ✓' : ''}</div>`).join('') : ''}<p class="${ok ? 'answerline' : 'wrongline'}">Bạn chọn: ${richMath(ansText(q, x.a))}</p><p class="answerline">Đáp án đúng: ${richMath(ansText(q, q.answer))}</p><div class="feedback">${solutionHtml(q)}</div></article>`; }).join('') : '<p>Không có câu trong nhóm này.</p>'; };
 finish = function (s, auto) { if (s.done)
@@ -27672,7 +27811,7 @@ else
     baseFinish(s, auto); };
 // Use aggregate latest answers for learning progress; no practice attempt history.
 renderHistory = function () { let mode = store.statsMode || 'all'; if (!['all', 'practice', 'bank', 'exam'].includes(mode))
-    mode = 'all'; let qs = mode === 'bank' ? areaPool('bank') : Q, t = modeTally(qs, mode); $('historyBody').innerHTML = `<div class="row stat-tabs">${[['all', 'Tất cả'], ['practice', 'Ôn luyện'], ['bank', 'Đề các năm'], ['exam', 'Thi thử']].map(([v, l]) => `<button class="${mode === v ? 'active' : ''}" onclick="store.statsMode='${v}';save();renderHistory()">${l}</button>`).join('')}</div><div class="grid stats-grid">${[[t.done, 'Đã làm'], [t.ok, 'Đúng'], [t.wrong, 'Sai'], [t.blank, 'Chưa làm']].map(([v, l], i) => `<div class="stat"><b class="${i === 1 ? 'ok-text' : i === 2 ? 'bad-text' : ''}">${v}</b><span class="small">${l}</span></div>`).join('')}</div>${statusBar(t)}<p class="small">Thống kê câu hỏi duy nhất theo kết quả gần nhất, không cộng trùng khi làm lại. Dữ liệu cũ chưa phân loại vẫn tính ở tổng chung.</p><h3>Tiến độ từng chương</h3><div class="scroll"><table><thead><tr><th>Chương</th><th>Tiến độ</th><th>Đúng</th><th>Sai</th><th>Chưa làm</th></tr></thead><tbody>${CH.slice(1).map((c, i) => { let z = modeTally(qs.filter(q => q.ch === i + 1), mode); return `<tr><td>Ch ${i + 1} · ${E(c)}</td><td>${z.done}/${z.total}${statusBar(z)}</td><td class="ok-text">${z.ok}</td><td class="bad-text">${z.wrong}</td><td>${z.blank}</td></tr>`; }).join('')}</tbody></table></div><h3>Theo loại câu</h3><div class="grid">${[['mc', 'Trắc nghiệm'], ['num', 'Nhập số']].map(([k, l]) => { let z = modeTally(qs.filter(q => q.type === k), mode); return `<div class="stat"><b>${z.done}/${z.total}</b>${l}${statusBar(z)}${statsLine(z)}</div>`; }).join('')}</div>${mode === 'all' || mode === 'exam' ? `<h3 style="margin-top:20px">Kết quả thi thử</h3><div class="scroll"><table><tr><th>Đề</th><th>Thời điểm</th><th>Đúng / Tổng</th><th>Sai</th><th>Trống</th></tr>${store.history.filter(h => h.mode === 'exam').map(h => `<tr><td>${E(h.label)}</td><td>${E(new Date(h.date).toLocaleString('vi-VN'))}</td><td>${h.score}/${h.total}</td><td>${h.blank == null ? '—' : h.total - h.score - h.blank}</td><td>${h.blank ?? '—'}</td></tr>`).join('') || '<tr><td colspan="5">Chưa hoàn thành đề thi thử.</td></tr>'}</table></div>` : ''}`; };
+    mode = 'all'; let qs = mode === 'bank' ? areaPool('bank') : Q, t = modeTally(qs, mode); $('historyBody').innerHTML = `<div class="row stat-tabs">${[['all', 'Tất cả'], ['practice', 'Luyện tập'], ['exam', 'Thi thử']].map(([v, l]) => `<button class="${mode === v ? 'active' : ''}" onclick="store.statsMode='${v}';save();renderHistory()">${l}</button>`).join('')}</div><div class="grid stats-grid">${[[t.done, 'Đã làm'], [t.ok, 'Đúng'], [t.wrong, 'Sai'], [t.blank, 'Chưa làm']].map(([v, l], i) => `<div class="stat"><b class="${i === 1 ? 'ok-text' : i === 2 ? 'bad-text' : ''}">${v}</b><span class="small">${l}</span></div>`).join('')}</div>${statusBar(t)}<p class="small">Thống kê câu hỏi duy nhất theo kết quả gần nhất, không cộng trùng khi làm lại. Dữ liệu cũ chưa phân loại vẫn tính ở tổng chung.</p><h3>Tiến độ từng chương</h3><div class="scroll"><table><thead><tr><th>Chương</th><th>Tiến độ</th><th>Đúng</th><th>Sai</th><th>Chưa làm</th></tr></thead><tbody>${CH.slice(1).map((c, i) => { let z = modeTally(qs.filter(q => q.ch === i + 1), mode); return `<tr><td>Ch ${i + 1} · ${E(c)}</td><td>${z.done}/${z.total}${statusBar(z)}</td><td class="ok-text">${z.ok}</td><td class="bad-text">${z.wrong}</td><td>${z.blank}</td></tr>`; }).join('')}</tbody></table></div><h3>Theo loại câu</h3><div class="grid">${[['mc', 'Trắc nghiệm'], ['num', 'Nhập số']].map(([k, l]) => { let z = modeTally(qs.filter(q => q.type === k), mode); return `<div class="stat"><b>${z.done}/${z.total}</b>${l}${statusBar(z)}${statsLine(z)}</div>`; }).join('')}</div>${mode === 'all' || mode === 'exam' ? `<h3 style="margin-top:20px">Kết quả thi thử</h3><div class="scroll"><table><tr><th>Đề</th><th>Thời điểm</th><th>Đúng / Tổng</th><th>Sai</th><th>Trống</th></tr>${store.history.filter(h => h.mode === 'exam').map(h => `<tr><td>${E(h.label)}</td><td>${E(new Date(h.date).toLocaleString('vi-VN'))}</td><td>${h.score}/${h.total}</td><td>${h.blank == null ? '—' : h.total - h.score - h.blank}</td><td>${h.blank ?? '—'}</td></tr>`).join('') || '<tr><td colspan="5">Chưa hoàn thành đề thi thử.</td></tr>'}</table></div>` : ''}`; };
 // Restore path for older backups. The main navigation never exposes JSON controls.
 initPractice = function () { initLatest(); };
 // V12 chapter selector: canonical sorted combinations; one latest slot per selection, no attempt history.
@@ -27723,16 +27862,16 @@ function recoverCumulative(candidates) {
         }
     }
 }
-function scopeQuestions(ch = $('pch').value) { return areaPool(area).filter(q => inChapters(q, ch) && (!isMidSource(currentSource()) || q.id.startsWith(currentSource()))); }
+function scopeQuestions(ch = $('pch').value) { return areaPool(area).filter(q => inChapters(q, ch) && sourceMatches(q, currentSource())); }
 function scopeTally(ch = $('pch').value) { return modeTally(scopeQuestions(ch), area); }
-function retryScopeWrong(ch = $('pch').value) { ch = chapterKey(ch); let qs = scopeQuestions(ch).filter(q => store.byMode[area]?.[q.id]?.last === false); if (!qs.length) {
-    alert('Không còn câu sai trong tiến độ của phạm vi này.');
+async function retryScopeWrong(ch = $('pch').value) { ch = chapterKey(ch); let qs = scopeQuestions(ch).filter(q => store.byMode[area]?.[q.id]?.last === false); if (!qs.length) {
+    uiAlert('Không còn câu sai trong tiến độ của phạm vi này.');
     return;
-} if (!confirm(`Luyện lại ${qs.length} câu sai? Những câu đúng trước đó sẽ được giữ nguyên.`))
-    return; let f = { ...defaultFilters(area, ch), psource: isMidSource(currentSource()) ? currentSource() : defaultFilters(area, ch).psource, pwrong: true }; beginNew(shuffle(qs), f, `${chapterName(ch)} · Ôn câu sai${area === 'bank' ? ' · Đề các năm' : ''}`, true); }
-function cumulativeHTML(ch) { let qs = scopeQuestions(ch), t = scopeTally(ch); return `<div class="card cumulative-card"><div class="eyebrow">TIẾN ĐỘ TÍCH LŨY · ${area === 'bank' ? 'ĐỀ CÁC NĂM' : 'ÔN LUYỆN'}</div><h2>${E(isMidSource(currentSource()) ? midLabel(currentSource()) + ' · ' + chapterName(ch) : chapterName(ch))}</h2><div class="resultscore">${t.ok}/${t.total} · ${t.total ? Math.round(t.ok / t.total * 100) : 0}%</div><p>${t.done}/${t.total} đã làm · ${t.ok} đúng · ${t.wrong} sai · ${t.blank} chưa làm</p>${statusBar(t)}<p class="small">Kết quả gần nhất của từng câu, kể cả từ các lượt luyện kết hợp nhiều chương. Chỉ câu vừa được chấm mới thay đổi trạng thái.</p>${chapterNums(ch).length > 1 ? `<div class="grid result-chapters">${chapterNums(ch).map(c => { let z = modeTally(qs.filter(q => q.ch === c), area); return `<div class="stat"><span class="small">Ch ${c} · ${E(CH[c])}</span><b>${z.ok}/${z.total}</b>${statusBar(z)}${statsLine(z)}</div>`; }).join('')}</div>` : ''}<div class="row" style="margin-top:12px"><button class="primary" onclick="retryScopeWrong('${ch}')" ${t.wrong ? '' : 'disabled'}>Ôn ${t.wrong} câu sai</button><button onclick="showCumulative('${ch}')">Xem chi tiết tích lũy</button><button onclick="retryScopeAll('${ch}')">Làm lại toàn bộ</button></div></div>`; }
-function retryScopeAll(ch) { if (!confirm('Làm lại toàn bộ? Tiến độ chỉ cập nhật từng câu khi chấm, không xóa trước kết quả cũ.'))
-    return; let f = { ...defaultFilters(area, ch), psource: isMidSource(currentSource()) ? currentSource() : defaultFilters(area, ch).psource }; beginNew(shuffle(scopeQuestions(ch)), f, practiceLabel(f) + (area === 'bank' ? ' · Đề các năm' : ''), true); }
+} if (!await uiConfirm(`Luyện lại ${qs.length} câu sai? Những câu đúng trước đó sẽ được giữ nguyên.`))
+    return; let f = { ...defaultFilters(area, ch), psource: currentSource(), pwrong: true }; beginNew(shuffle(qs), f, `${chapterName(ch)} · Ôn câu sai${area === 'bank' ? ' · Đề các năm' : ''}`, true); }
+function cumulativeHTML(ch) { let qs = scopeQuestions(ch), t = scopeTally(ch); return `<div class="card cumulative-card"><div class="eyebrow">TIẾN ĐỘ TÍCH LŨY · ${area === 'bank' ? 'ĐỀ CÁC NĂM' : 'LUYỆN TẬP'}</div><h2>${E(sourceScopeTitle(ch))}</h2><div class="resultscore">${t.ok}/${t.total} · ${t.total ? Math.round(t.ok / t.total * 100) : 0}%</div><p>${t.done}/${t.total} đã làm · ${t.ok} đúng · ${t.wrong} sai · ${t.blank} chưa làm</p>${statusBar(t)}<p class="small">Kết quả gần nhất của từng câu, kể cả từ các lượt luyện kết hợp nhiều chương. Chỉ câu vừa được chấm mới thay đổi trạng thái.</p>${chapterNums(ch).length > 1 ? `<div class="grid result-chapters">${chapterNums(ch).map(c => { let z = modeTally(qs.filter(q => q.ch === c), area); return `<div class="stat"><span class="small">Ch ${c} · ${E(CH[c])}</span><b>${z.ok}/${z.total}</b>${statusBar(z)}${statsLine(z)}</div>`; }).join('')}</div>` : ''}<div class="row" style="margin-top:12px"><button class="primary" onclick="retryScopeWrong('${ch}')" ${t.wrong ? '' : 'disabled'}>Ôn ${t.wrong} câu sai</button><button onclick="showCumulative('${ch}')">Xem chi tiết tích lũy</button><button onclick="retryScopeAll('${ch}')">Làm lại toàn bộ</button></div></div>`; }
+async function retryScopeAll(ch) { if (!await uiConfirm('Làm lại toàn bộ? Tiến độ chỉ cập nhật từng câu khi chấm, không xóa trước kết quả cũ.'))
+    return; let f = { ...defaultFilters(area, ch), psource: currentSource() }; beginNew(shuffle(scopeQuestions(ch)), f, practiceLabel(f) + (area === 'bank' ? ' · Đề các năm' : ''), true); }
 function showCumulative(ch = $('pch').value) { ch = chapterKey(ch); $('pch').value = ch; cancelNumeric(); stopAutoNext(); if (practice)
     sessionSave(practice); practice = null; working = true; $('practice').classList.add('working'); $('practiceMount').innerHTML = `<div class="v11-back"><button onclick="backToChapters()">‹ Tất cả chương</button><button onclick="openLatest()" ${store.chapterSlots[sourceSlot(area, ch, currentSource())] ? '' : 'disabled'}>Lượt gần nhất</button></div>${cumulativeHTML(ch)}<div class="card"><div class="row between"><h3>Đáp án & lời giải tích lũy</h3><select id="cumulativeFilter" onchange="renderCumulativeReview('${ch}',this.value)"><option value="wrong">Chỉ câu sai</option><option value="correct">Chỉ câu đúng</option><option value="done">Tất cả đã làm</option><option value="blank">Chưa làm</option></select></div><div id="cumulativeReview"></div></div>`; renderCumulativeReview(ch, 'wrong'); resetViewScroll(); }
 function renderCumulativeReview(ch, f) { let entries = store.byMode[area] || {}, qs = scopeQuestions(ch).filter(q => f === 'blank' ? !entries[q.id] : entries[q.id] && (f === 'done' || entries[q.id].last === (f === 'correct'))); $('cumulativeReview').innerHTML = qs.length ? qs.map(q => { let e = entries[q.id], known = e && validSavedAnswer(q, e.a) && isCorrect(q, e.a) === e.last, order = validSavedOrder(q, e?.order) ? e.order : q.options.map((_, i) => i); return `<article class="reviewItem"><span class="tag">Ch ${q.ch} · ${E(q.id)} · ${e ? (e.last ? 'Đúng' : 'Sai') : 'Chưa làm'}</span><h4>${richMath(q.q)}</h4>${q.type === 'mc' ? order.map((o, j) => `<div class="${e ? (o === q.answer ? 'answerline' : known && o === e.a ? 'wrongline' : '') : ''}">${'ABCD'[j]}. ${richMath(q.options[o])}${e && o === q.answer ? ' ✓' : ''}</div>`).join('') : ''}${e ? `<p class="${e.last ? 'answerline' : 'wrongline'}">${known ? 'Bạn chọn: ' + E(ansText(q, e.a)) : 'Kết quả đã lưu: ' + (e.last ? 'Đúng' : 'Sai') + ' · Dữ liệu cũ không còn đáp án đã nhập.'}</p><p class="answerline">Đáp án đúng: ${richMath(ansText(q, q.answer))}</p><div class="feedback">${solutionHtml(q)}</div>` : ''}</article>`; }).join('') : '<p class="small">Không có câu trong nhóm này.</p>'; }
@@ -27780,11 +27919,11 @@ try {
 }
 catch (e) { }
 const oldRetryV20 = retryFrom;
-retryFrom = function (s, wrongOnly) { if (s.key !== 'sprint:final60')
+retryFrom = async function (s, wrongOnly) { if (s.key !== 'sprint:final60')
     return oldRetryV20(s, wrongOnly); let qs = s.items.filter(it => !wrongOnly || !isCorrect(IDS[it.id], it.a)).map(it => IDS[it.id]); if (!qs.length) {
-    alert('Không còn câu sai.');
+    uiAlert('Không còn câu sai.');
     return;
-} if (confirm('Làm lại bộ luyện cấp tốc? Tiến độ các chương được giữ nguyên.'))
+} if (await uiConfirm('Làm lại bộ luyện cấp tốc? Tiến độ các chương được giữ nguyên.'))
     startSprintSession(qs, true); };
 function startSprintSession(qs, replace = false) { enterArea('practice'); let old = store.chapterSlots['sprint:final60']; if (validPractice(old) && !replace) {
     showWork(old);
@@ -27792,8 +27931,10 @@ function startSprintSession(qs, replace = false) { enterArea('practice'); let ol
 } let f = defaultFilters('practice', '5,6'), s = makeSession(qs, 'practice', '60 phút cuối · Chương 5–6'); s.key = 'sprint:final60'; s.area = 'practice'; s.filters = f; sessionSave(s); showWork(s); }
 function isMid26(id) { return /^(M26_|MV26_)/.test(id); }
 function isMidSource(src) { return ['M26_', 'MV26_', 'M'].includes(src); }
+function sourceScopeTitle(ch) { const src=currentSource(); const opt=$('psource').selectedOptions[0]; return src==='all' ? chapterName(ch) : (opt?.textContent || src) + ' · ' + chapterName(ch); }
+function sourceMatches(q, src) { return !src || src === 'all' || (src === 'B' ? bankPool(q) : q.id.startsWith(src)); }
 function currentSource() { return area === 'practice' ? $('psource').value : 'B'; }
-function sourceSlot(a, ch, src) { return a === 'practice' && src === 'X27_' ? 'practice:extension:' + chapterKey(ch) : a === 'practice' && isMidSource(src) ? 'practice:mid:' + src + ':' + chapterKey(ch) : slotKey(a, ch); }
+function sourceSlot(a, ch, src) { return a === 'practice' && src === 'B' ? 'practice:source:B:' + chapterKey(ch) : a === 'practice' && src === 'X27_' ? 'practice:extension:' + chapterKey(ch) : a === 'practice' && isMidSource(src) ? 'practice:mid:' + src + ':' + chapterKey(ch) : slotKey(a, ch); }
 function midLabel(src) { return src === 'M26_' ? 'Đề giữa kỳ 07/12/2026' : src === 'MV26_' ? 'Biến thể giữa kỳ' : 'Giữa kỳ + biến thể'; }
 function mid26Questions(src) { return Q.filter(q => q.id.startsWith(src)).sort((a, b) => a.id.localeCompare(b.id)); }
 function selectMid26(src) { setChapters('all'); $('ptopic').value = 'all'; $('ptype').value = 'all'; $('psource').value = src; $('pcount').value = 'all'; $('psearch').value = ''; for (let id of ['pwrong', 'pmark', 'pnew'])
@@ -27804,7 +27945,7 @@ $('psource').addEventListener('change', () => { if (tab === 'practice' && !worki
 // New-exam review drills only questions actually missed in that submitted exam, not unrelated practice errors.
 function retryMidExamMisses() { let s = exam; if (!s?.done)
     return; let qs = s.items.filter(it => !isCorrect(IDS[it.id], it.a)).map(it => IDS[it.id]); if (!qs.length) {
-    alert('Không còn câu sai hoặc bỏ trống.');
+    uiAlert('Không còn câu sai hoặc bỏ trống.');
     return;
 } let src = qs.every(q => q.id.startsWith('M26_')) ? 'M26_' : qs.every(q => q.id.startsWith('MV26_')) ? 'MV26_' : 'M'; enterArea('practice'); let f = { ...defaultFilters('practice', 'all'), psource: src }; restoreFilters(f); beginNew(qs, f, midLabel(src) + ' · Chữa câu sai/bỏ trống từ đề vừa thi'); }
 const midPrevResult = renderResult;
@@ -27829,12 +27970,13 @@ catch (e) { }
 Object.assign(V14_FORMULA, { "N+1": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" class=\"cn-math\"><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></math>", "N_min=⌈u(RTT+L/R)/(L/R)⌉": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" class=\"cn-math\"><mrow><msub><mi>N</mi><mi>min</mi></msub><mo>=</mo><mo>⌈</mo><mfrac><mrow><mi>u</mi><mo>(</mo><mi>RTT</mi><mo>+</mo><mfrac><mi>L</mi><mi>R</mi></mfrac><mo>)</mo></mrow><mfrac><mi>L</mi><mi>R</mi></mfrac></mfrac><mo>⌉</mo></mrow></math>", "G_max=B/2": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" class=\"cn-math\"><mrow><msub><mi>G</mi><mi>max</mi></msub><mo>=</mo><mfrac><mi>B</mi><mn>2</mn></mfrac></mrow></math>", "R_node=R/N": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" class=\"cn-math\"><mrow><msub><mi>R</mi><mi>node</mi></msub><mo>=</mo><mfrac><mi>R</mi><mi>N</mi></mfrac></mrow></math>" });
 // === BOOT: khởi tạo ứng dụng ===
 const initialTab = store.lastTab;
+try { const raw=localStorage.getItem(KEY); if(raw && !localStorage.getItem(KEY+':beforeUnified')) localStorage.setItem(KEY+':beforeUnified',raw); } catch(e) {}
 initLatest();
 renderHome();
 notesRender();
 renderFormulas();
 if (initialTab === 'practice' || initialTab === 'bank')
-    enterArea(initialTab);
+    enterArea('practice');
 else
     go(['home', 'notes', 'formula', 'exam', 'checklist', 'history'].includes(initialTab) ? initialTab : 'home');
 if (store.exam && store.exam.deadline <= Date.now()) {
