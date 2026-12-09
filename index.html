@@ -8480,20 +8480,28 @@ html[data-storage-error] #storageWarning { display:block; }
 
 <style id="mobile-bottom-tabbar">
 /* MOBILE LAYOUT — 01. viewport & scroll  02. brand  03. bottom bar
-   04. theory chapter selector  05. dropdown & focus mode.
+   04. theory chapter selector  05. dropdown & focus mode  06. progress cards.
    Desktop styles and study data are intentionally unchanged. */
-.mobile-chapter-current { display:none; }
+.mobile-chapter-current, .mobile-site-credit { display:none; }
 @media screen and (max-width:780px) {
   :root {
     --mobile-gutter:10px;
-    --mobile-tab-height:50px;
+    --mobile-tab-height:44px;
     --mobile-brand-size:clamp(48px,14vw,66px);
+  }
+  /* Paint the underlying bottom area too, using the existing theme palette.
+     The top half stays the original status-bar background. */
+  html:has(.shell>.view.active:not(:has(.quiz-layout))),
+  body:has(.shell>.view.active:not(:has(.quiz-layout))) {
+    background:linear-gradient(to bottom,var(--bg) 0 50%,var(--paper) 50% 100%) !important;
   }
   /* 01. The navigation and the reading viewport are separate flex items.
      No floating overlay and no duplicated safe-area padding. */
   body .shell, body:has(#notes.active) .shell,
   body:has(#practice.active .practice-workspace) .shell {
-    height:100vh; height:100dvh;
+    /* Fixed viewport edges avoid iOS standalone dvh leaving a bottom gap. */
+    position:fixed !important; inset:0 !important;
+    height:auto !important; max-height:none !important;
     padding:calc(env(safe-area-inset-top,0px) + 12px) var(--mobile-gutter) 0 !important;
     background:var(--bg); min-height:0; overflow:hidden;
   }
@@ -8552,7 +8560,7 @@ html[data-storage-error] #storageWarning { display:block; }
     width:calc(100% + 2 * var(--mobile-gutter)) !important;
     max-width:none !important;
     margin:0 calc(-1 * var(--mobile-gutter)) !important;
-    padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px)) !important;
+    padding:0 max(4px,env(safe-area-inset-right,0px)) 0 max(4px,env(safe-area-inset-left,0px)) !important;
     display:grid !important; grid-template-columns:repeat(7,minmax(0,1fr)) !important;
     gap:0 !important; border:0 !important; border-top:1px solid var(--line) !important;
     border-radius:0 !important; box-shadow:none !important;
@@ -8571,8 +8579,18 @@ html[data-storage-error] #storageWarning { display:block; }
   #nav button.active, #nav button:not(.active):hover { background:transparent !important; }
   #nav button.active { color:var(--accent) !important; }
   #nav button.active::after {
-    content:""; position:absolute; top:0; left:10%; right:10%; height:3px;
-    border-radius:0 0 3px 3px; background:var(--accent); pointer-events:none;
+    content:""; position:absolute; top:auto; bottom:0; left:10%; right:10%; height:3px;
+    border-radius:3px 3px 0 0; background:var(--accent); pointer-events:none;
+  }
+  /* No author text on mobile; keep this empty strip for the bottom safe area. */
+  .shell .site-credit { display:none !important; }
+  .shell>.mobile-site-credit {
+    display:block !important; order:11; flex:0 0 auto;
+    width:calc(100% + 2 * var(--mobile-gutter));
+    margin:0 calc(-1 * var(--mobile-gutter));
+    padding:0 0 env(safe-area-inset-bottom,0px);
+    background:var(--paper);
+    border:0; border-radius:0; box-shadow:none;
   }
   /* 04. One row of six pastel chapter tiles; fixed in the reading layout,
      not overlaid on the scrollable content. */
@@ -8612,11 +8630,37 @@ html[data-storage-error] #storageWarning { display:block; }
     overflow-x:hidden !important; padding:0 0 10px !important; margin:0 !important;
   }
   /* 05. Popup is clipped to available reading space by v21-ui-script. */
-  .v21-menu { box-shadow:none !important; overscroll-behavior:contain; }
-  html[data-storage-error] #storageWarning { bottom:calc(var(--mobile-tab-height) + env(safe-area-inset-bottom,0px) + 4px); }
+  .v21-menu { box-shadow:none !important; overscroll-behavior:contain; box-sizing:border-box;
+    min-width:0 !important; max-width:100vw !important; padding:4px !important; overflow-x:hidden !important; }
+  .v21-menu .v21-option { min-width:0; min-height:44px; padding:7px 8px !important;
+    font-size:14px !important; gap:4px; }
+  .v21-menu .v21-option span { min-width:0; overflow-wrap:anywhere; }
+  .v21-menu .v21-option svg { width:13px; height:13px; }
+  /* 06. Equal-width and equal-height chapter progress cards. Every row is aligned. */
+  #chapterPicker { grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-auto-rows:1fr; align-items:stretch; gap:10px; }
+  #chapterPicker .chapter-pick { display:grid !important; width:100%; height:100%;
+    min-width:0; max-width:100%; min-height:0; padding:10px !important;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:52px 6px 34px 45px;
+    align-content:start; align-items:stretch; gap:8px !important; font-size:12px; }
+  #chapterPicker .pick-title { min-height:0 !important; align-items:center; gap:6px;
+    margin:0; font-size:13px; line-height:1.3; }
+  #chapterPicker .pick-title>span:last-child { min-width:0; overflow-wrap:normal; }
+  #chapterPicker .pick-num { width:28px; height:28px; font-size:13px; flex:none; }
+  #chapterPicker .splitbar { margin:0 !important; width:100%; height:6px !important; }
+  #chapterPicker .pick-foot { margin:0; min-width:0; display:grid; gap:2px;
+    font-size:11px; line-height:1.35; align-content:start; }
+  #chapterPicker .pick-foot:nth-last-child(2) { grid-template-columns:minmax(0,1fr); }
+  #chapterPicker .pick-foot:last-child { grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:3px; }
+  #chapterPicker .pick-foot>span { min-width:0; overflow-wrap:normal; }
+  #chapterPicker .pick-foot:last-child>span:last-child { align-self:end; }
+  
+  html[data-storage-error] #storageWarning { bottom:calc(var(--mobile-tab-height) + env(safe-area-inset-bottom,0px) + 6px); }
   /* Practice and exam continue to use their own focus workspace. */
   body:has(.view.active .quiz-layout) .shell>#nav,
   body:has(.view.active .quiz-layout) .shell>.mast,
+  body:has(.view.active .quiz-layout) .shell>.mobile-site-credit,
   body:has(#notes.active .quiz-layout) #nav { display:none !important; }
   body:has(.view.active .quiz-layout) .shell {
     padding:max(5px,env(safe-area-inset-top,0px)) 7px max(5px,env(safe-area-inset-bottom,0px)) !important;
@@ -8629,6 +8673,8 @@ html[data-storage-error] #storageWarning { display:block; }
   .mast .brand-copy .eyebrow { font-size:7.5px !important; }
   .mast .brand-copy h1 { font-size:12.5px !important; }
 }
+
+@media print { .mobile-site-credit {display:none !important;} }
 </style>
 
 </head><body><div class="shell"><header class="mast"><div class="brand-lockup"><div class="brand-logo"><img id="schoolLogo" src="./logo.png" alt="Logo UET" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>UET</span></div><div class="brand-copy"><div class="eyebrow">University of Engineering and Technology</div><h1>INT2213 - Computer Networking</h1><p class="small">Giáo trình Computer Networking A Top-Down Approach, 9th Edition</p></div></div><button id="theme" title="Đổi giao diện sáng/tối" aria-label="Bật giao diện tối">☾</button></header><nav id="nav">
@@ -27414,6 +27460,11 @@ function dismissAppDialog() {const d=document.getElementById('appDialog');if(d.o
     footer.innerHTML = 'Phát triển bởi <strong>Nguyễn Tiến Đạt</strong>';
     host?.append(footer);
   }
+  // Empty safe-area strip: no author credit on mobile.
+  const mobileSafeArea = document.createElement('div');
+  mobileSafeArea.className = 'mobile-site-credit';
+  mobileSafeArea.setAttribute('aria-hidden', 'true');
+  document.querySelector('.shell').append(mobileSafeArea);
   function measureScrollbar() {
     const probe = document.createElement('div'); probe.className = 'app-scroll-probe';
     document.body.append(probe);
@@ -28605,8 +28656,17 @@ else
             close();
             return;
         }
-    } let w = Math.min(innerWidth - 16, Math.max(r.width, 220)); menu.style.width = w + 'px'; menu.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; let topEdge = 8, bottomEdge = innerHeight - 8;
-    if (matchMedia('(max-width:780px)').matches) {
+    } const mobile = matchMedia('(max-width:780px)').matches;
+    const viewport = mobile ? window.visualViewport : null;
+    const leftEdge = mobile ? Math.max(0, viewport?.offsetLeft || 0) : 8;
+    const rightEdge = mobile ? Math.min(innerWidth, leftEdge + (viewport?.width || innerWidth)) : innerWidth - 8;
+    // Mobile popup follows the trigger's exact border-box width and alignment.
+    let w = mobile ? Math.min(r.width, rightEdge - leftEdge) : Math.min(innerWidth - 16, Math.max(r.width, 220));
+    menu.style.width = w + 'px';
+    menu.style.left = Math.max(leftEdge, Math.min(r.left, rightEdge - w)) + 'px';
+    let topEdge = mobile ? (viewport?.offsetTop || 0) + 4 : 8;
+    let bottomEdge = mobile ? Math.min(innerHeight, (viewport?.offsetTop || 0) + (viewport?.height || innerHeight)) - 4 : innerHeight - 8;
+    if (mobile) {
         const nav = document.getElementById('nav');
         const nr = nav?.getBoundingClientRect();
         if (nr?.height) bottomEdge = Math.min(bottomEdge, nr.top - 4);
@@ -28665,6 +28725,8 @@ else
     document.addEventListener('pointerdown', e => { if (active && !menu.contains(e.target) && !active.b.contains(e.target))
         close(); }, true);
     window.addEventListener('resize', position);
+    window.visualViewport?.addEventListener('resize', position);
+    window.visualViewport?.addEventListener('scroll', position);
     document.addEventListener('scroll', e => { if (!menu.contains(e.target))
         position(); }, true);
     document.addEventListener('change', refresh);
